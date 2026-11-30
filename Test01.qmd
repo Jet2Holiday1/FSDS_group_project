@@ -148,20 +148,23 @@ boroughs = gpd.read_file(borough_url).reset_index(drop=True)
 ## code02
 ```
 
+#### 1.3 Potential Regulatory Risk 监管风险
 
-#### 1.3 Regulatory Pressure 监管压力
-入住超过 90 晚的整套房源比例，Entire home/estimated_occupancy_l365d
+The study found that about 21% of all entire-home listings were rented out for more than 90 days, suggesting that these properties may potentially violate the relevant regulations. We also found that these properties with potential regulatory risks were largely concentrated in central London areas, such as Westminster, Camden, the City of London, and Hammersmith and Fulham (Fig.1).
+
+The study also found that the average proportion of properties with potential regulatory risks was approximately 18%. Districts such as Westminster, Camden, the City of London, Harrow and Brent had relatively high proportions of entire-home short-term listings at risk of breaking the regulations (Fig.2). Westminster had the highest proportion, with around 28% of entire-home listings presenting potential regulatory risks.
 
 ```{python}
-## code03 [需要修改]
+## code03
 # 按照 estimated_occupancy_l365d > 90 为条件进行筛选，绘制整套房源出租超过90天的房屋
 # limitation：本分析只能识别潜在监管风险，而不能直接认定是否违法
 # 1.只能判断是否超过90天，无法判断是否非法  2.数据 estimated_occupancy_l365d 是过去365天的估计出租晚数  
 
 ## Data munging
-# 筛选筛选整套出租房源
+# 筛选允许短租的整套房源
 entire_homes = df[
-    df["room_type"] == "Entire home/apt"
+    (df["room_type"] == "Entire home/apt") &
+    (df["minimum_nights"] < 90)
 ].copy()
 
 # 排除估计出租晚数缺失的房源
@@ -199,6 +202,8 @@ import matplotlib.pyplot as plt
 # make the picture Clearly
 from matplotlib_inline.backend_inline import set_matplotlib_formats
 set_matplotlib_formats('retina')
+from adjustText import adjust_text
+import matplotlib.patheffects as pe
 
 # Convert longitude and latitude to points
 over_90_points = gpd.GeoDataFrame(
@@ -218,7 +223,7 @@ under_90_points = gpd.GeoDataFrame(
 )
 
 # Plot London borough boundaries
-fig, ax = plt.subplots(figsize=(7, 6))
+fig, ax = plt.subplots(figsize=(10, 8))
 
 boroughs.to_crs("EPSG:27700").plot(
     color="#F5F5F5",
@@ -230,7 +235,7 @@ boroughs.to_crs("EPSG:27700").plot(
 # Plot listings under 90 nights
 under_90_points.to_crs("EPSG:27700").plot(
     ax=ax,
-    color="grey",
+    color="#B2DBBF",
     markersize=1,
     alpha=0.3,
     label="90 nights or fewer"
@@ -239,16 +244,45 @@ under_90_points.to_crs("EPSG:27700").plot(
 # Plot listings over 90 nights
 over_90_points.to_crs("EPSG:27700").plot(
     ax=ax,
-    color="red",
-    markersize=1.5,
+    color="#EE6C4D",
+    markersize=0.4,
     alpha=0.7,
     label="More than 90 nights"
 )
 
 ax.set_title(
-    "Spatial distribution of entire-home Airbnb listings\n"
-    "by estimated annual occupancy",
+    "Spatial distribution of entire-home Airbnb listings by estimated annual occupancy",
     fontsize=11
+)
+
+# Add borough labels
+labels = []
+for name, point in zip(boroughs_map["name"], symbol_points):
+    label = ax.text(
+        point.x,
+        point.y,
+        name,
+        ha="center",
+        va="center",
+        fontsize=6,
+        color="black",
+        zorder=4,
+        path_effects=[
+            pe.withStroke(
+                linewidth=1.5,
+                foreground="white"
+            )
+        ]
+    )
+    labels.append(label)
+
+# Adjust overlapping labels
+adjust_text(
+    labels,
+    x=symbol_points.x,
+    y=symbol_points.y,
+    ax=ax,
+    expand=(1.2, 1.5)
 )
 
 # Add Legend
@@ -260,6 +294,194 @@ ax.legend(
     fontsize=8,
     markerscale=5,
     frameon=False
+)
+
+ax.set_axis_off()
+
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+## Data munging
+# Borough-level aggregation 统计各区占比
+import numpy as np
+
+# Convert borough boundaries to British National Grid
+boroughs_map = boroughs.to_crs("EPSG:27700").copy()
+
+# Spatial join for listings exceeding 90 nights
+over_90_joined = gpd.sjoin(
+    over_90_points.to_crs("EPSG:27700"),
+    boroughs_map[["geometry"]],
+    how="left",
+    predicate="within"
+)
+
+# Spatial join for listings not exceeding 90 nights
+under_90_joined = gpd.sjoin(
+    under_90_points.to_crs("EPSG:27700"),
+    boroughs_map[["geometry"]],
+    how="left",
+    predicate="within"
+)
+
+# Count listings in each borough
+over_counts = over_90_joined.groupby("index_right")["id"].nunique()
+under_counts = under_90_joined.groupby("index_right")["id"].nunique()
+
+# Add counts to borough boundaries
+boroughs_map["over_90_count"] = (
+    boroughs_map.index.map(over_counts).fillna(0).astype(int)
+)
+
+boroughs_map["under_90_count"] = (
+    boroughs_map.index.map(under_counts).fillna(0).astype(int)
+)
+
+# Calculate total listings
+boroughs_map["total_count"] = (
+    boroughs_map["over_90_count"] +
+    boroughs_map["under_90_count"]
+)
+
+# Calculate percentage exceeding 90 nights
+boroughs_map["over_90_pct"] = (
+    boroughs_map["over_90_count"] /
+    boroughs_map["total_count"].replace(0, np.nan)
+) * 100
+```
+
+```{python}
+## Data Summary
+
+# Calculate summary statistics
+mean_pct = boroughs_map["over_90_pct"].mean()
+max_pct = boroughs_map["over_90_pct"].max()
+
+# Identify the borough with the highest percentage
+max_borough = boroughs_map.loc[
+    boroughs_map["over_90_pct"].idxmax(), "name"
+]
+
+print(f"Average percentage across boroughs: {mean_pct:.2f}%")
+print(f"Highest percentage: {max_pct:.2f}%")
+print(f"Borough with the highest percentage: {max_borough}")
+```
+
+```{python}
+## Data visualization
+# 分级设色 + 比例符号叠加
+# Choropleth and proportional symbol map
+from matplotlib.colors import LinearSegmentedColormap
+import numpy as np
+import matplotlib.patheffects as pe
+
+# Create a sequential green-blue colour map
+cmap = LinearSegmentedColormap.from_list(
+    "green_blue",
+    ["#F0F7F2", "#B2DBBF", "#70C1B3", "#247BA0", "#153B50"]
+)
+
+# Create figure
+fig, ax = plt.subplots(figsize=(10, 8))
+
+# Plot percentage by borough
+boroughs_map.plot(
+    column="over_90_pct",
+    cmap=cmap,
+    edgecolor="white",
+    linewidth=0.3,
+    vmin=10,
+    vmax=30,
+    legend=True,
+    legend_kwds={
+        "label": "Listings exceeding 90 nights (%)",
+        "orientation": "horizontal",
+        "shrink": 0.65,
+        "pad": 0.02
+    },
+    missing_kwds={
+        "color": "#E5E5E5",
+        "label": "No data"
+    },
+    ax=ax
+)
+
+# Generate representative points for each borough
+symbol_points = boroughs_map.geometry.representative_point()
+
+# Scale circle size according to listing counts
+max_count = boroughs_map["over_90_count"].max()
+size_scale = 500 / max(max_count, 1)
+
+# Plot proportional symbols
+ax.scatter(
+    symbol_points.x,
+    symbol_points.y,
+    s=boroughs_map["over_90_count"] * size_scale,
+    color="#EE6C4D",
+    alpha=0.7,
+    edgecolors="#EE6C4D",
+    linewidths=0.5,
+    zorder=3
+)
+
+# Add borough labels below proportional symbols
+for name, point, count in zip(
+    boroughs_map["name"],
+    symbol_points,
+    boroughs_map["over_90_count"]
+):
+    # Calculate symbol radius in points
+    radius = np.sqrt(count * size_scale) / 2
+
+    ax.annotate(
+        name,
+        xy=(point.x, point.y),
+        xytext=(0, -radius - 3),
+        textcoords="offset points",
+        ha="center",
+        va="top",
+        fontsize=6,
+        color="black",
+        zorder=4,
+        path_effects=[
+            pe.withStroke(
+                linewidth=1.5,
+                foreground="white"
+            )
+        ]
+    )
+
+# Add proportional symbol legend
+legend_counts = [100, 500, 1000]
+
+for count in legend_counts:
+    ax.scatter(
+        [],
+        [],
+        s=count * size_scale,
+        color="#EE6C4D",
+        alpha=0.7,
+        edgecolors="white",
+        label=f"{count:,}"
+    )
+
+ax.legend(
+    loc="center left",
+    bbox_to_anchor=(1.02, 0.5),
+    title="Number of listings\nexceeding 90 nights",
+    title_fontsize=9,
+    fontsize=8,
+    labelspacing=1.8,
+    frameon=False
+)
+
+# Add title
+ax.set_title(
+    "Potential regulatory risk of Airbnb in London by borough",
+    fontsize=11
 )
 
 ax.set_axis_off()
@@ -494,4 +716,3 @@ plt.show()
 
 
 ## References
-
