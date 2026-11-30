@@ -382,12 +382,20 @@ Draft answer due Week 9.
 
 关于[潜在受影响]
 
-反对派政策强调:“all professional landlords to register their properties and face higher Council Tax rates”,这意味着，即使一套房源每年只出租30晚，只要其房东被认定为 professional landlord，该房源也可能受到政策影响。
+反对派政策强调:“all professional landlords to register their properties and face higher Council Tax rates”,这意味着，即使一套房源每年只出租30晚，只要其房东被认定为 [professional landlord]，该房源也可能受到政策影响。
 
 因此，Q3 应该建立在 Q2 对 professional landlords 的定义和筛选结果之上，而不是直接沿用 Q1 的90晚政策阈值。
 
+关于[分析方法]
+
+情景分析 + 敏感性分析(仅供参考)
+
+不需要找到一个唯一正确的 professional landlord 定义，而是需要证明[在不同的合理定义下，政策潜在影响的房源数量会发生怎样的变化]
+
 #### 3.1 Potential Policy Coverage
 潜在受影响的 Entire home listings 数量及占比
+
+base: professional landlord + other factors
 
 ```{python}
 ## code
