@@ -95,20 +95,21 @@ Another concern is that 55.45% of all listing records are associated with hosts 
 Overall, we consider Airbnb to be partly out of control, particularly in terms of potential regulatory non-compliance and commercialisation. However, the available evidence is insufficient to conclude that Airbnb is out of control across the whole of London. These findings highlight the need to identify professional landlords more accurately and understand how many properties would be affected by the opposition's proposed policy before assessing its wider benefits and drawbacks.
 
 
-#### Background
+#### 1.0 Background
 如何定义“out of control”？我们选定的几个变量，分别有什么含义
 
-#### Commercial Intensity 商业强度
-Entire home + 可订天数 > 180
+#### 1.1 Commercial Intensity 商业强度
+高商业强度短租 = 整租(Entire home) + 支持短租(minimum_nights) < 90 + 预测可订天数(estimated_occupancy_l365d) > 180(180到底怎么来的)
+
+```{python}
+## 请按照实验步骤/需求进行分块，便于移动和修改
+```
 
 ```{python}
 ## code01
+## Basic Data Loading 加载基础数据
 ## 运行环境：JupyterLab
 
-# Data loading 加载数据
-## Airbnb Data
-## label: file-location-parquet
-# Data loading 加载数据
 ## Airbnb Data
 ## label: file-location-parquet
 import os
@@ -140,75 +141,20 @@ borough_url = (
 boroughs = gpd.read_file(borough_url).reset_index(drop=True)
 ```
 
+#### 1.2 Spatial Pressure 空间压力
+各 Borough 每 1,000 套住宅中的高强度商业短租的占比
+
 ```{python}
-#| include: false
-%pip install adjustText
+## code02
 ```
 
-```{python}
-# 伦敦 Airbnb分布图
-import geopandas as gpd
-import matplotlib.pyplot as plt
-from adjustText import adjust_text
-import matplotlib.patheffects as pe
 
-# Convert longitude and latitude to points
-map_df = df[["longitude", "latitude"]].dropna()
-points = gpd.GeoDataFrame(
-    map_df,
-    geometry=gpd.points_from_xy(map_df["longitude"], map_df["latitude"]),
-    crs="EPSG:4326",
-)
-
-# Match each point to its borough
-joined = gpd.sjoin(
-    points, boroughs[["geometry"]], how="left", predicate="within"
-)
-
-# Count records by borough and keep boroughs with zero matches
-counts = joined["index_right"].value_counts()
-boroughs["listing_count"] = boroughs.index.map(counts).fillna(0).astype(int)
-
-boroughs_map = boroughs.to_crs("EPSG:27700")
-label_points = boroughs_map.geometry.representative_point()
-
-# Colour boroughs by listing count
-fig, ax = plt.subplots(figsize=(10, 8))
-boroughs_map.plot(
-    column="listing_count",
-    cmap="Reds",
-    edgecolor="white",
-    linewidth=0.6,
-    legend=True,
-    legend_kwds={"label": "Number of Airbnb listing records"},
-    ax=ax,
-)
-
-# Add borough labels and move overlapping labels apart
-labels = []
-for name, point in zip(boroughs_map["name"], label_points):
-    label = ax.text(
-        point.x, point.y, name,
-        ha="center", va="center", fontsize=6,
-        path_effects=[pe.withStroke(linewidth=1.5, foreground="white")],
-    )
-    labels.append(label)
-
-ax.set_title("Airbnb listings by London borough")
-ax.set_axis_off()
-fig.tight_layout()
-
-adjust_text(
-    labels,
-    ax=ax,
-    arrowprops={"arrowstyle": "-", "color": "0.45", "lw": 0.5},
-)
-plt.show()
-```
+#### 1.3 Regulatory Pressure 监管压力
+入住超过 90 晚的整套房源比例，Entire home/estimated_occupancy_l365d
 
 ```{python}
-## code03
-# 按照 estimated_occupancy_l365d > 90 为条件进行筛选，绘制这套房源出租超过90天的房屋
+## code03 [需要修改]
+# 按照 estimated_occupancy_l365d > 90 为条件进行筛选，绘制整套房源出租超过90天的房屋
 # limitation：本分析只能识别潜在监管风险，而不能直接认定是否违法
 # 1.只能判断是否超过90天，无法判断是否非法  2.数据 estimated_occupancy_l365d 是过去365天的估计出租晚数  
 
@@ -247,7 +193,7 @@ print(f"Percentage: {over_90_pct:.2f}%")
 
 ```{python}
 ## Data visualization
-# scatter plot 散点图
+# scatter plot 绘制散点图
 import geopandas as gpd
 import matplotlib.pyplot as plt
 # make the picture Clearly
@@ -322,16 +268,35 @@ plt.tight_layout()
 plt.show()
 ```
 
-### 2. How many professional landlords are there?
-
-::: {.duedate}
-
-Draft answer due Week 8.
-
-:::
+#### 1.4 从Q1向Q2过渡(根据绘制结果和分析安排觉得是否纳入此部分)
 
 ```{python}
-## code02
+## code04
+# 散点矩阵
+# Commercial Intensity、Spatial Pressure与Regulatory Pressure之间是否存在统计学意义上的关联
+```
+
+```{python}
+## code05
+# 山脊图
+
+# 按房东规模预估入住率，Distribution of Estimated Occupancy by Host Portfolio Size
+# 为了更直观和更美观选择的可视化方案，更容易展示峰值和不同房东间的出租差异
+
+# x轴：预估入住晚数
+# y轴：Host portfolio size
+# 分组：1、2–4、5–9、10+ listings
+# 参考线：90晚监管风险阈值
+```
+
+### 2. How many professional landlords are there?
+Draft answer due Week 8.
+
+#### Professional Host Concentration
+对比条形图，Host ≥2 + Entire home
+
+```{python}
+## code06 [需要修改]
 # 按照房东筛选，判断是否存在『一人多房』的情况，包括：同一房屋按部分出租 + 不同房屋整套出租
 
 ## Data munging
@@ -413,14 +378,109 @@ fig.show()
 ```
 
 ### 3. How many properties would be affected by the opposition's proposal?
-
-::: {.duedate}
-
 Draft answer due Week 9.
 
-:::
+关于[潜在受影响]
+
+反对派政策强调:“all professional landlords to register their properties and face higher Council Tax rates”,这意味着，即使一套房源每年只出租30晚，只要其房东被认定为 professional landlord，该房源也可能受到政策影响。
+
+因此，Q3 应该建立在 Q2 对 professional landlords 的定义和筛选结果之上，而不是直接沿用 Q1 的90晚政策阈值。
+
+#### 3.1 Potential Policy Coverage
+潜在受影响的 Entire home listings 数量及占比
+
+```{python}
+## code
+```
+
+```{python}
+## code
+```
+
+#### 3.2 Spatial Distribution of Affected Listings
+各 Borough 潜在受影响的整套房源比例
+
+```{python}
+# include: false
+# %pip install adjustText
+```
+
+```{python}
+## codeXX
+# 伦敦 Airbnb分布图
+import geopandas as gpd
+import matplotlib.pyplot as plt
+from adjustText import adjust_text
+import matplotlib.patheffects as pe
+
+# Convert longitude and latitude to points
+map_df = df[["longitude", "latitude"]].dropna()
+points = gpd.GeoDataFrame(
+    map_df,
+    geometry=gpd.points_from_xy(map_df["longitude"], map_df["latitude"]),
+    crs="EPSG:4326",
+)
+
+# Match each point to its borough
+joined = gpd.sjoin(
+    points, boroughs[["geometry"]], how="left", predicate="within"
+)
+
+# Count records by borough and keep boroughs with zero matches
+counts = joined["index_right"].value_counts()
+boroughs["listing_count"] = boroughs.index.map(counts).fillna(0).astype(int)
+
+boroughs_map = boroughs.to_crs("EPSG:27700")
+label_points = boroughs_map.geometry.representative_point()
+
+# Colour boroughs by listing count
+fig, ax = plt.subplots(figsize=(10, 8))
+boroughs_map.plot(
+    column="listing_count",
+    cmap="Reds",
+    edgecolor="white",
+    linewidth=0.6,
+    legend=True,
+    legend_kwds={"label": "Number of Airbnb listing records"},
+    ax=ax,
+)
+
+# Add borough labels and move overlapping labels apart
+labels = []
+for name, point in zip(boroughs_map["name"], label_points):
+    label = ax.text(
+        point.x, point.y, name,
+        ha="center", va="center", fontsize=6,
+        path_effects=[pe.withStroke(linewidth=1.5, foreground="white")],
+    )
+    labels.append(label)
+
+ax.set_title("Airbnb listings by London borough")
+ax.set_axis_off()
+fig.tight_layout()
+### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
+
+### 5. Can the story be reframed as a positive one about social mobility or housing opportunity?
+
+
+## References
+adjust_text(
+    labels,
+    ax=ax,
+    arrowprops={"arrowstyle": "-", "color": "0.45", "lw": 0.5},
+)
+plt.show()
+```
+
+#### 3.3 Affected Listings by Borough
+潜在受影响房源数量最多的 Borough 排名
+
+```{python}
+## code
+```
 
 ### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
+
 
 ### 5. Can the story be reframed as a positive one about social mobility or housing opportunity?
 
