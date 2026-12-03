@@ -1,0 +1,480 @@
+---
+date: last-modified
+bibliography: bio.bib
+csl: harvard-cite-them-right.csl
+title: Group Name's Group Project
+execute:
+  echo: false
+  freeze: true
+format:
+  html:
+    code-copy: true
+    code-link: true
+    toc: true
+    toc-title: On this page
+    toc-depth: 2
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+  pdf:
+    include-in-header:
+      text: |
+        \addtokomafont{disposition}{\rmfamily}
+    mainfont: Spectral
+    sansfont: "Roboto Flex"
+    monofont: "Liberation Mono"
+    papersize: a4
+    geometry:
+      - top=25mm
+      - left=40mm
+      - right=30mm
+      - bottom=25mm
+      - heightrounded
+    toc: false
+    number-sections: false
+    colorlinks: true
+    highlight-style: github
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .qmd
+      format_name: quarto
+      format_version: '1.0'
+      jupytext_version: 1.15.2
+  kernelspec:
+    display_name: Python 3 (ipykernel)
+    language: python
+    name: python3
+---
+
+## Declaration of Authorship {.unnumbered .unlisted}
+
+We, [insert your group's names], pledge our honour that the work presented in this assessment is our own. Where information has been derived from other sources, we confirm that this has been indicated in the work. Where a Large Language Model such as ChatGPT has been used we confirm that we have made its contribution to the final submission clear.
+
+Date:
+
+Student Numbers: 
+
+## Priorities for Feedback
+
+Are there any areas on which you would appreciate more detailed feedback if we're able to offer it?
+
+{{< pagebreak >}}
+
+**Remove this page (up to the next `pagebreak`) prior to submission!**
+
+# Code Examples
+
+This page has example code to show you can include outputs while hiding code in Quarto, as well as some tools for interpolating data in the text. 
+
+See the raw file for examples of how to hide computational output as there is code hidden here.
+
+```{python}
+#| echo: True 
+#| label: importing
+# This code will be shown, 
+# but the next block will not
+import os
+import pandas as pd
+```
+
+```{python}
+#| label: file-location-parquet
+ymd  = '20260917'
+city = 'London'
+host = 'https://orca.casa.ucl.ac.uk'
+url  = f'{host}/~jreades/data/{ymd}-{city}-listings.parquet'
+file = f'{ymd}-{city}-listings.parquet'
+```
+
+```{python}
+#| echo: true
+#| label: downloading
+#| warning: true
+#| error: true
+# This code is not shown because echo was
+# set to False in the header. You should
+# think carefully about whether you want
+# or need to show any code to the reader
+# in the PDf.
+if os.path.exists(file):
+  try:
+    df = pd.read_parquet(file)
+  except:
+    print(f"Unable to read parquet '{url}'")
+else: 
+  try:
+    df = pd.read_parquet(url)
+    df.to_parquet(file)
+  except:
+    print(f"Unable to download parquet '{url}")
+```
+
+An inline citation example: As discussed on @insideairbnb, there are many...
+
+A parenthetical citation example: There are many ways to research Airbnb [see, for example, @insideairbnb]... 
+
+```{python}
+#| output: asis
+#| label: writing-text
+# This is one way to write dynamic text. 'As is' means
+# it will interpret the result as regular Quarto markdown 
+# so the below `print` statement becomes plain text with
+# the size of the dataframe interpolated into the string.
+# When Quarto is done running the Python code what's left
+# is plain-text and that is then treated as a paragraph
+# like it would be if you'd written it in Quarto.
+print(f"One of way to embed output in the text looks like this: after cleaning, we were left with {df.shape[0]:,} rows of data.")
+```
+
+```{python}
+#| label: writing-text-2
+# The other way is to ensure that your variables are *simple* 
+# data types that Quarto can understand. So notice below that
+# we just have a single, inline `{python} with the value of
+# the row directly inserted into the sentence. his should also work, but is sometimes less predictably
+# reliable.
+row_count = f"{df.shape[0]:,}"
+```
+The other way is to interpolate it directly into the sentence like this (`{python} row_count `); however, I've found it less reliable and it really requires you to be careful about data types. So `{python} print(f"{df.shape[0]:,}") ` probably won't work and you'll just see some Python code instead.
+
+And here's a nice little chart straight into the document!
+
+```{python}
+#| label: plotting
+ax = df.host_listings_count.plot.hist(bins=50);
+ax.set_xlim([0,500]);
+```
+
+{{< pagebreak >}}
+
+# Briefing
+
+
+In the midst of an election, a newspaper has broken the story of an advisor on social mobility to the Mayor owning three homes, two of which are let on Airbnb (one of which is still council-owned housing!). The opposition has announced a plan to force all *professional landlords* to register their properties and face higher Council Tax rates claiming that Airbnb is 'out of control' in the capital. 
+
+The Mayor wants to understand the scale of the 'problem' and the likely impacts of the opposition's proposal so that they can either adopt it (and show how responsive they are) or demonstrate how poorly thought-through the opposition's proposal is (and show that they're not ready to govern). 
+
+They have come to you---their crack team of data analysts and policy advisors---for a briefing supported by evidence and visualisations that they can use in their campaign communications. You are working in an information-poor environment, so you will need to make assumptions, justify them clearly, and show how they affect your conclusions. Use data, reasoning, and clear visualisation to build a persuasive and evidence-informed argument.
+
+## What the Mayor wants to know
+
+The Mayor has asked you to answer five key questions.
+
+::: {.callout-important}
+### Flexibility of Format
+
+You will need to address the following five questions as part of your briefing, but you do *not* need to keep the question/answer format in your submission. I would like you to focus on effective communication: it must be clear that you *have* answered these questions in your briefing, but you don't need to keep these headings if they get in the way of your ability to communicate to the target audience.
+
+:::
+
+### 1. Is Airbnb 'out of control' in London?
+
+::: {.duedate}
+
+Draft answer due Week 7.
+
+:::
+ 
+### 2. How many professional landlords are there?
+
+::: {.duedate}
+
+#### Data Preparation and Inspection
+#### Data Preparation
+```{python}
+#| label: q2-load-data
+#| echo: false
+
+import os
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+ymd = '20260917'
+city = 'London'
+host = 'https://orca.casa.ucl.ac.uk'
+
+url = f'{host}/~jreades/data/{ymd}-{city}-listings.csv.gz'
+file = f'{ymd}-{city}-listings.csv.gz'
+
+if os.path.exists(file):
+    listings = pd.read_csv(file, low_memory=False)
+else:
+    listings = pd.read_csv(url, low_memory=False)
+    listings.to_csv(file, index=False, compression='gzip')
+```
+```{python}
+#| label: q2-data-inspection
+#| echo: false
+
+print(listings.shape)
+
+print(listings.columns.to_list())
+
+print(listings[['id', 'host_id', 'room_type']].dtypes)
+
+print(listings[['id', 'host_id', 'room_type']].isna().sum())
+
+print(listings['id'].duplicated().sum())
+
+print(listings['room_type'].value_counts())
+```
+
+#### Host Portfolio Size
+```{python}
+#| label: q2-host-portfolio
+#| echo: false
+
+all_counts = listings.groupby('host_id')['id'].count()
+
+entire_homes = listings[listings['room_type'] == 'Entire home/apt'].copy()
+
+entire_counts = entire_homes.groupby('host_id')['id'].count()
+
+host_portfolio = pd.DataFrame({'all_listings': all_counts, 'entire_listings': entire_counts})
+
+host_portfolio['entire_listings'] = host_portfolio['entire_listings'].fillna(0).astype(int)
+
+print(host_portfolio.head())
+
+print(host_portfolio.shape)
+
+print(host_portfolio.sum())
+
+print(host_portfolio.describe())
+```
+##### Portfolio Distribution
+
+```{python}
+#| label: q2-portfolio-distribution
+#| echo: false
+
+bins = [-1, 0, 1, 4, 9, np.inf]
+labels = ['0', '1', '2–4', '5–9', '10+']
+
+def portfolio_distribution(counts):
+    groups = pd.cut(counts, bins=bins, labels=labels)
+
+    summary = pd.DataFrame({
+        'Host accounts': groups.value_counts().sort_index(),
+        'Listings': counts.groupby(groups, observed=False).sum()
+    })
+
+    summary['Host share (%)'] = summary['Host accounts'] / len(counts) * 100
+
+    summary['Listing share (%)'] = summary['Listings'] / counts.sum() * 100
+
+    return summary.round(2)
+
+all_distribution = portfolio_distribution(host_portfolio['all_listings'])
+
+entire_distribution = portfolio_distribution(host_portfolio['entire_listings'])
+
+print('All listings:')
+print(all_distribution)
+
+print('Entire-home listings:')
+print(entire_distribution)
+```
+
+#### Market Concentration
+##### Lorenz Curve
+
+```{python}
+#| label: q2-lorenz-curve
+#| echo: false
+
+def lorenz_curve(counts):
+    sorted_counts = counts.sort_values()
+
+    cumulative_hosts = np.arange(1, len(counts) + 1) / len(counts)
+
+    cumulative_listings = sorted_counts.cumsum() / sorted_counts.sum()
+
+    x = np.insert(cumulative_hosts, 0, 0)
+
+    y = np.insert(cumulative_listings.to_numpy(), 0, 0)
+
+    return x, y
+
+x_all, y_all = lorenz_curve(host_portfolio['all_listings'])
+
+x_entire, y_entire = lorenz_curve(host_portfolio['entire_listings'])
+
+print('All listings:')
+print(x_all[:5])
+print(y_all[:5])
+
+print('Entire-home listings:')
+print(x_entire[:5])
+print(y_entire[:5])
+
+print('Number of points:', len(x_all), len(x_entire))
+
+print('End points:', x_all[-1], y_all[-1], x_entire[-1], y_entire[-1])
+```
+
+##### Gini Coefficient
+
+```{python}
+#| label: q2-gini-coefficient
+#| echo: false
+
+def gini_coefficient(x, y):
+    area = np.trapezoid(y, x)
+    return 1 - 2 * area
+
+gini_all = gini_coefficient(x_all, y_all)
+
+gini_entire = gini_coefficient(x_entire, y_entire)
+
+print(f'Gini coefficient (all listings): {gini_all:.4f}')
+
+print(f'Gini coefficient (entire-home listings): {gini_entire:.4f}')
+```
+
+##### Top 10% Market Share
+
+```{python}
+#| label: q2-top10-market-share
+#| echo: false
+
+def top10_share(counts):
+    sorted_counts = counts.sort_values(ascending=False)
+
+    top_n = int(np.ceil(len(counts) * 0.10))
+
+    top_listings = sorted_counts.head(top_n).sum()
+
+    share = top_listings / counts.sum() * 100
+
+    return top_n, top_listings, share
+
+top_n_all, top_listings_all, top_share_all = top10_share(host_portfolio['all_listings'])
+
+top_n_entire, top_listings_entire, top_share_entire = top10_share(host_portfolio['entire_listings'])
+
+print(f'All listings: {top_n_all:,} hosts manage {top_listings_all:,} listings ({top_share_all:.2f}%).')
+
+print(f'Entire homes: {top_n_entire:,} hosts manage {top_listings_entire:,} listings ({top_share_entire:.2f}%).')
+```
+
+##### Figure 5: Market Concentration
+
+```{python}
+#| label: fig-lorenz
+#| echo: false
+#| fig-cap: "Concentration of Airbnb listings among host accounts in London. Both curves include all 51,348 host accounts, including those managing no entire-home listings. Accounts are ranked separately by listing type. Source: Inside Airbnb, 17 September 2026."
+
+plt.rcParams.update({
+    'font.family': 'sans-serif',
+    'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'],
+    'font.size': 11,
+    'figure.facecolor': 'white',
+    'axes.facecolor': 'white',
+    'savefig.facecolor': 'white'
+})
+
+fig, ax = plt.subplots(figsize=(8, 6))
+
+# Perfect equality line
+ax.plot([0, 100], [0, 100],
+        color='#999999', linestyle='--',
+        linewidth=1.5, label='Perfect equality')
+
+# Lorenz curve: all listings
+ax.plot(x_all * 100, y_all * 100,
+        color='#247BA0', linewidth=2.5,
+        label=f'All listings (Gini = {gini_all:.4f})')
+
+# Lorenz curve: entire-home listings
+ax.plot(x_entire * 100, y_entire * 100,
+        color='#EE6C4D', linewidth=2.5,
+        label=f'Entire homes (Gini = {gini_entire:.4f})')
+
+# Top 10% reference
+cutoff = (1 - top_n_all / len(host_portfolio)) * 100
+
+ax.axvspan(cutoff, 100, color='#F3A712', alpha=0.08)
+
+ax.axvline(cutoff, color='#999999',
+           linestyle=':', linewidth=1)
+
+# Top 10% markers
+ax.scatter(cutoff, 100 - top_share_all,
+           color='#247BA0', s=35, zorder=5)
+
+ax.scatter(cutoff, 100 - top_share_entire,
+           color='#EE6C4D', s=35, zorder=5)
+
+# Market share annotations
+ax.text(cutoff - 2, 100 - top_share_all + 3,
+        f'Top 10%: {top_share_all:.2f}%',
+        color='#247BA0', ha='right', fontsize=10)
+
+ax.text(cutoff - 2, 100 - top_share_entire - 5,
+        f'Top 10%: {top_share_entire:.2f}%',
+        color='#EE6C4D', ha='right', fontsize=10)
+
+# Title and axis labels
+ax.set_title('Concentration of Airbnb Listings among Hosts in London',
+             fontsize=14, fontweight='bold', color='#153B50', pad=15)
+
+ax.set_xlabel('Cumulative share of host accounts (%)')
+ax.set_ylabel('Cumulative share of listings (%)')
+
+# Axis settings
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 100)
+
+ax.set_xticks(np.arange(0, 101, 20))
+ax.set_yticks(np.arange(0, 101, 20))
+
+# Grid and legend
+ax.grid(axis='y', color='#DDDDDD', linewidth=0.5)
+ax.set_axisbelow(True)
+
+ax.legend(loc='upper left', frameon=False, fontsize=10)
+
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+fig.tight_layout()
+
+# Export figure
+os.makedirs('figures', exist_ok=True)
+
+fig.savefig('figures/Fig05.png',
+            dpi=300, bbox_inches='tight',
+            facecolor='white')
+
+plt.show()
+```
+
+#### Defining Professional Hosts
+
+#### Sensitivity Analysis
+
+#### Findings and Policy Implications
+
+
+
+
+
+
+:::
+ 
+### 3. How many properties would be affected by the opposition's proposal?
+
+::: {.duedate}
+
+Draft answer due Week 9.
+
+:::
+ 
+### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
+
+### 5. Can the story be reframed as a positive one about social mobility or housing opportunity?
+
+## References
