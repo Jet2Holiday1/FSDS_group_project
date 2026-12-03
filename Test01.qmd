@@ -107,40 +107,287 @@ Overall, we consider Airbnb to be partly out of control, particularly in terms o
 
 ```{python}
 ## code01
-## Basic Data Loading 加载基础数据
-## 运行环境：JupyterLab
+```{python}
+## code01
+## Basic Data Loading
 
-## Airbnb Data
-## label: file-location-parquet
 import os
 import pandas as pd
 import geopandas as gpd
 
-ymd  = '20260917'
+# Airbnb data
+ymd = '20260917'
 city = 'London'
 host = 'https://orca.casa.ucl.ac.uk'
-url  = f'{host}/~jreades/data/{ymd}-{city}-listings.csv.gz'
+
+url = f'{host}/~jreades/data/{ymd}-{city}-listings.csv.gz'
 file = f'{ymd}-{city}-listings.csv.gz'
+
 if os.path.exists(file):
-  try:
     df = pd.read_csv(file, low_memory=False)
-  except:
-    print(f"Unable to read csv '{url}'")
-else: 
-  try:
+else:
     df = pd.read_csv(url, low_memory=False)
     df.to_csv(file, index=False)
-  except:
-    print(f"Unable to download csv '{url}'")
 
-## Read London borough boundaries
+# London borough boundaries
 borough_url = (
     "https://gis.london.gov.uk/arcgis/rest/services/apps/BIDs_service_02/"
     "MapServer/6/query?where=1%3D1&outFields=NAME&outSR=4326&f=geojson"
 )
+
 boroughs = gpd.read_file(borough_url).reset_index(drop=True)
+
+print("Airbnb dataset:", df.shape)
+print("London boroughs:", len(boroughs))
 ```
 
+```{python}
+## code01.1
+## Data Checking
+
+columns = [
+    "id",
+    "room_type",
+    "minimum_nights",
+    "availability_365"
+]
+
+display(df[columns].head())
+
+# Missing values
+display(df[columns].isna().sum())
+
+# Room types
+display(df["room_type"].value_counts())
+
+# Descriptive statistics
+display(
+    df[["minimum_nights", "availability_365"]]
+    .describe()
+)
+
+# Duplicate records
+print("Duplicate listing IDs:", df["id"].duplicated().sum())
+```
+
+```{python}
+## code01.2
+## Data Munging
+
+# Create a separate dataset for Q1.1
+commercial_df = (
+    df.dropna(subset=["id"])
+    .drop_duplicates(subset=["id"])
+    .copy()
+)
+
+# Entire-home listings
+commercial_entire = commercial_df[
+    commercial_df["room_type"] == "Entire home/apt"
+].copy()
+
+# Entire-home listings allowing short stays
+commercial_shortlet = commercial_entire[
+    commercial_entire["minimum_nights"] < 90
+].copy()
+
+# Valid calendar availability
+commercial_valid = commercial_shortlet[
+    commercial_shortlet["availability_365"].between(0, 365)
+].copy()
+
+# High-intensity commercial listings
+high_intensity = commercial_valid[
+    commercial_valid["availability_365"] > 180
+].copy()
+```
+```{python}
+## code01.3
+## Data Summary
+
+total_listings = len(commercial_df)
+total_entire = len(commercial_entire)
+total_shortlet = len(commercial_shortlet)
+total_valid = len(commercial_valid)
+total_high = len(high_intensity)
+
+commercial_summary = pd.DataFrame({
+    "Category": [
+        "All Airbnb listings",
+        "Entire-home listings",
+        "Entire-home short-term listings",
+        "High-intensity commercial listings"
+    ],
+    "Count": [
+        total_listings,
+        total_entire,
+        total_shortlet,
+        total_high
+    ]
+})
+
+commercial_summary["Percentage (%)"] = (
+    commercial_summary["Count"] / total_listings * 100
+).round(2)
+
+display(commercial_summary)
+
+print("High-intensity listings:", total_high)
+
+print(
+    "Share of all listings:",
+    f"{total_high / total_listings:.2%}"
+)
+
+print(
+    "Share of eligible entire-home shortlets:",
+    f"{total_high / total_valid:.2%}"
+)
+
+print(
+    "Excluded due to missing or invalid availability:",
+    total_shortlet - total_valid
+)
+```
+
+```{python}
+## code01.4
+## Data Visualisation
+## Fig.1 Commercial Intensity
+
+import matplotlib.pyplot as plt
+from matplotlib.ticker import StrMethodFormatter
+from pathlib import Path
+
+# Create output directory
+Path("figures").mkdir(exist_ok=True)
+
+# Figure settings
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": [
+        "Arial", "Liberation Sans", "DejaVu Sans"
+    ],
+    "font.size": 11,
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "savefig.dpi": 300
+})
+
+# Prepare plotting data
+plot_data = commercial_summary.iloc[::-1].copy()
+
+colors = [
+    "#EE6C4D",
+    "#70C1B3",
+    "#247BA0",
+    "#153B50"
+]
+
+# Create figure
+fig, ax = plt.subplots(figsize=(10, 5))
+
+bars = ax.barh(
+    plot_data["Category"],
+    plot_data["Count"],
+    color=colors,
+    height=0.55
+)
+
+# Add count and percentage labels
+for bar, count, pct in zip(
+    bars,
+    plot_data["Count"],
+    plot_data["Percentage (%)"]
+):
+    ax.text(
+        bar.get_width() + total_listings * 0.015,
+        bar.get_y() + bar.get_height() / 2,
+        f"{count:,} ({pct:.1f}%)",
+        va="center",
+        fontsize=10,
+        color="#153B50"
+    )
+
+# Highlight the high-intensity category
+ax.get_yticklabels()[0].set_fontweight("bold")
+ax.get_yticklabels()[0].set_color("#EE6C4D")
+
+# Axis settings
+ax.set_xlim(0, total_listings * 1.25)
+ax.set_xlabel("Number of Airbnb listings")
+
+ax.xaxis.set_major_formatter(
+    StrMethodFormatter("{x:,.0f}")
+)
+
+# Figure title
+ax.set_title(
+    "High-intensity commercial Airbnb listings in London",
+    loc="left",
+    fontsize=14,
+    fontweight="bold",
+    color="#153B50",
+    pad=18
+)
+
+# Grid and borders
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.spines["bottom"].set_color("#B0B0B0")
+
+ax.tick_params(axis="y", length=0)
+
+ax.grid(
+    axis="x",
+    color="#D9D9D9",
+    linewidth=0.5,
+    alpha=0.6
+)
+
+ax.set_axisbelow(True)
+
+# Source and definition
+fig.text(
+    0.01, 0.04,
+    "Source: Inside Airbnb, London, 17 September 2026.",
+    fontsize=9,
+    color="#666666"
+)
+
+fig.text(
+    0.01, 0.01,
+    "High-intensity: entire home, minimum stay of 1–89 nights "
+    "and availability exceeding 180 days.",
+    fontsize=8,
+    color="#666666"
+)
+
+fig.tight_layout(rect=[0, 0.10, 1, 1])
+
+# Export figure
+fig.savefig(
+    "figures/Fig01_commercial_intensity.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
+```
+
+```{python}
+## code01.5
+## Export Results
+
+Path("results").mkdir(exist_ok=True)
+
+commercial_summary.to_csv(
+    "results/commercial_intensity_summary.csv",
+    index=False
+)
+
+print("Results exported successfully.")
+```
 #### 1.2 Spatial Pressure 空间压力
 各 Borough 每 1,000 套住宅中的高强度商业短租的占比
 
