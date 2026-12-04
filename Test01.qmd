@@ -201,6 +201,7 @@ high_intensity = commercial_valid[
     commercial_valid["availability_365"] > 180
 ].copy()
 ```
+
 ```{python}
 ## code01.3
 ## Data Summary
@@ -388,11 +389,533 @@ commercial_summary.to_csv(
 
 print("Results exported successfully.")
 ```
+
 #### 1.2 Spatial Pressure 空间压力
 各 Borough 每 1,000 套住宅中的高强度商业短租的占比
 
 ```{python}
-## code02
+## code02.1 Dwelling Stock Data Loading
+
+import pandas as pd
+from pathlib import Path
+
+dwelling_file = Path("data/LiveTable125.ods")
+
+# Read the unrounded dwelling stock estimates
+dwelling_raw = pd.read_excel(
+    dwelling_file,
+    sheet_name="LT_125_unrounded",
+    engine="odf",
+    header=5
+)
+
+print("Dataset shape:", dwelling_raw.shape)
+
+display(dwelling_raw.head())
+```
+
+```{python}
+## code02.2 Dwelling Stock Data Munging
+
+# Select London local authorities using ONS codes
+dwelling_stock = dwelling_raw.loc[
+    dwelling_raw["New ONS code"]
+    .astype(str)
+    .str.match(r"^E090000\d{2}$"),
+    ["New ONS code", "Area", "2025 [p]"]
+].copy()
+
+# Rename columns
+dwelling_stock = dwelling_stock.rename(columns={
+    "New ONS code": "borough_code",
+    "Area": "borough_name",
+    "2025 [p]": "dwelling_stock"
+})
+
+# Convert dwelling stock to numeric values
+dwelling_stock["dwelling_stock"] = pd.to_numeric(
+    dwelling_stock["dwelling_stock"],
+    errors="coerce"
+)
+
+# Sort boroughs alphabetically
+dwelling_stock = dwelling_stock.sort_values(
+    "borough_name"
+).reset_index(drop=True)
+
+# Validate the dataset
+assert len(dwelling_stock) == 33
+assert dwelling_stock["borough_code"].is_unique
+assert dwelling_stock["dwelling_stock"].notna().all()
+assert dwelling_stock["dwelling_stock"].gt(0).all()
+
+print("Number of boroughs:", len(dwelling_stock))
+
+print(
+    "Total dwelling stock:",
+    f"{dwelling_stock['dwelling_stock'].sum():,.0f}"
+)
+
+display(dwelling_stock)
+```
+
+```{python}
+## code02.3 Spatial Join
+
+import geopandas as gpd
+
+# Convert borough boundaries to British National Grid
+pressure_boroughs = (
+    boroughs.to_crs("EPSG:27700")
+    .reset_index(drop=True)
+    .copy()
+)
+
+# Remove records with missing coordinates
+pressure_df = high_intensity.dropna(
+    subset=["longitude", "latitude"]
+).copy()
+
+# Convert Airbnb listings to spatial points
+pressure_points = gpd.GeoDataFrame(
+    pressure_df,
+    geometry=gpd.points_from_xy(
+        pressure_df["longitude"],
+        pressure_df["latitude"]
+    ),
+    crs="EPSG:4326"
+).to_crs("EPSG:27700")
+
+# Spatial join
+print("Total high-intensity listings:", len(high_intensity))
+pressure_joined = gpd.sjoin(
+    pressure_points,
+    pressure_boroughs[["geometry"]],
+    how="left",
+    predicate="within"
+)
+
+# Check spatial matching
+matched_count = pressure_joined.loc[
+    pressure_joined["index_right"].notna(),
+    "id"
+].nunique()
+
+print("Matched listings:", matched_count)
+print("Unmatched listings:", len(high_intensity) - matched_count)
+print("Matching rate:", f"{matched_count / len(high_intensity):.2%}")
+```
+
+```{python}
+## code02.4 Borough-level Aggregation
+
+pressure_counts = (
+    pressure_joined
+    .groupby("index_right")["id"]
+    .nunique()
+)
+
+pressure_boroughs["high_intensity_count"] = (
+    pressure_boroughs.index
+    .map(pressure_counts)
+    .fillna(0)
+    .astype(int)
+)
+
+print(
+    "Total aggregated listings:",
+    pressure_boroughs["high_intensity_count"].sum()
+)
+
+assert pressure_boroughs["high_intensity_count"].sum() == matched_count
+
+display(
+    pressure_boroughs.drop(columns="geometry")
+    .sort_values("high_intensity_count", ascending=False)
+)
+```
+
+```{python}
+## code02.5 Data Merge
+
+# Check borough name field
+print(pressure_boroughs.columns.tolist())
+
+# Standardise borough names
+def normalise_borough_name(series):
+    return (
+        series.astype(str)
+        .str.lower()
+        .str.strip()
+        .str.replace("&", "and", regex=False)
+        .str.replace(r"\s+", " ", regex=True)
+        .replace({"city of westminster": "westminster"})
+    )
+
+# Find the borough name column
+borough_name_col = next(
+    col for col in pressure_boroughs.columns
+    if col.lower() == "name"
+)
+
+pressure_boroughs["borough_key"] = normalise_borough_name(
+    pressure_boroughs[borough_name_col]
+)
+
+pressure_stock = dwelling_stock.copy()
+
+pressure_stock["borough_key"] = normalise_borough_name(
+    pressure_stock["borough_name"]
+)
+
+# Merge dwelling stock with spatial data
+pressure_map = pressure_boroughs.merge(
+    pressure_stock[
+        ["borough_key", "borough_code", "dwelling_stock"]
+    ],
+    on="borough_key",
+    how="left",
+    validate="one_to_one"
+)
+
+# Check matching results
+print("Total boroughs:", len(pressure_map))
+print(
+    "Matched dwelling stock:",
+    pressure_map["dwelling_stock"].notna().sum()
+)
+
+print("Unmatched boroughs:")
+
+display(
+    pressure_map.loc[
+        pressure_map["dwelling_stock"].isna(),
+        [borough_name_col, "borough_key"]
+    ]
+)
+
+assert len(pressure_map) == 33
+assert pressure_map["dwelling_stock"].notna().all()
+assert pressure_map["dwelling_stock"].gt(0).all()
+```
+
+```{python}
+## code02.6 Spatial Pressure Calculation
+
+pressure_map["spatial_pressure"] = (
+    pressure_map["high_intensity_count"] /
+    pressure_map["dwelling_stock"] * 1000
+)
+
+# Borough-level results
+pressure_summary = (
+    pressure_map[
+        [
+            borough_name_col,
+            "borough_code",
+            "high_intensity_count",
+            "dwelling_stock",
+            "spatial_pressure"
+        ]
+    ]
+    .rename(columns={borough_name_col: "borough_name"})
+    .sort_values("spatial_pressure", ascending=False)
+    .reset_index(drop=True)
+)
+
+display(pressure_summary.round(2))
+
+# London-wide spatial pressure
+london_pressure = (
+    pressure_summary["high_intensity_count"].sum() /
+    pressure_summary["dwelling_stock"].sum() * 1000
+)
+
+print(
+    "London-wide spatial pressure:",
+    f"{london_pressure:.2f}"
+)
+
+print(
+    "Mean borough spatial pressure:",
+    f"{pressure_summary['spatial_pressure'].mean():.2f}"
+)
+
+print(
+    "Median borough spatial pressure:",
+    f"{pressure_summary['spatial_pressure'].median():.2f}"
+)
+
+print(
+    "Highest spatial pressure:",
+    pressure_summary.iloc[0]["borough_name"]
+)
+
+print(
+    "Maximum spatial pressure:",
+    f"{pressure_summary.iloc[0]['spatial_pressure']:.2f}"
+)
+```
+
+```{python}
+## code02.7 Classification Checking
+
+import numpy as np
+
+pressure_bins = [0, 2, 5, 10, 20, np.inf]
+
+pressure_labels = [
+    "0–2",
+    ">2–5",
+    ">5–10",
+    ">10–20",
+    ">20"
+]
+
+pressure_map["pressure_class"] = pd.cut(
+    pressure_map["spatial_pressure"],
+    bins=pressure_bins,
+    labels=pressure_labels,
+    include_lowest=True
+)
+
+display(
+    pressure_map["pressure_class"]
+    .value_counts()
+    .sort_index()
+)
+```
+
+```{python}
+#| label: fig-spatial-pressure
+#| fig-cap: "Spatial pressure of high-intensity Airbnb listings across London boroughs."
+#| fig-width: 10
+#| fig-height: 6
+#| dpi: 300
+
+## code02.8 Data Visualisation
+## Fig.2 Spatial Pressure
+
+import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
+
+from matplotlib.colors import ListedColormap
+from matplotlib.patches import Patch
+from pathlib import Path
+
+# Output directory
+Path("figures").mkdir(exist_ok=True)
+
+# Colour scheme
+pressure_colors = [
+    "#F0F7F2",
+    "#B2DBBF",
+    "#70C1B3",
+    "#247BA0",
+    "#153B50"
+]
+
+pressure_cmap = ListedColormap(pressure_colors)
+
+# Figure settings
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": [
+        "Arial", "Liberation Sans", "DejaVu Sans"
+    ],
+    "font.size": 11,
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "savefig.dpi": 300
+})
+
+# Create figure
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# Plot choropleth map
+pressure_map.plot(
+    column="pressure_class",
+    categorical=True,
+    cmap=pressure_cmap,
+    edgecolor="white",
+    linewidth=0.7,
+    legend=False,
+    ax=ax
+)
+
+# Add outer boundary
+pressure_map.dissolve().boundary.plot(
+    ax=ax,
+    color="#153B50",
+    linewidth=0.6
+)
+
+# Add labels for high-pressure boroughs
+
+from adjustText import adjust_text
+
+label_data = pressure_map.loc[
+    pressure_map["spatial_pressure"] > 10
+].copy()
+
+label_points = label_data.geometry.representative_point()
+
+texts = []
+
+for name, value, point in zip(
+    label_data[borough_name_col],
+    label_data["spatial_pressure"],
+    label_points
+):
+    text = ax.text(
+        point.x,
+        point.y,
+        f"{name}\n{value:.1f}",
+        fontsize=8,
+        fontweight="normal",
+        ha="center",
+        va="center",
+        color="#153B50",
+        zorder=5,
+        path_effects=[
+            pe.withStroke(
+                linewidth=2.5,
+                foreground="white"
+            )
+        ]
+    )
+
+    texts.append(text)
+
+# Adjust overlapping labels
+adjust_text(
+    texts,
+    ax=ax,
+    expand=(1.2, 1.4),
+    arrowprops={
+        "arrowstyle": "-",
+        "color": "#65727B",
+        "lw": 0.6
+    }
+)
+
+# Create custom legend
+legend_handles = [
+    Patch(
+        facecolor=color,
+        edgecolor="#CCCCCC",
+        label=label
+    )
+    for color, label in zip(
+        pressure_colors,
+        pressure_labels
+    )
+]
+
+ax.legend(
+    handles=legend_handles,
+    title="High-intensity listings\nper 1,000 dwellings",
+    loc="center left",
+    bbox_to_anchor=(1.02, 0.5),
+    frameon=False,
+    fontsize=10,
+    title_fontsize=10,
+    labelspacing=0.9
+)
+
+# Title
+ax.set_title(
+    "Spatial pressure of high-intensity Airbnb listings in London",
+    fontsize=14,
+    fontweight="bold",
+    color="#153B50",
+    loc="left",
+    pad=15
+)
+# North arrow
+ax.annotate(
+    "N",
+    xy=(0.95, 0.94),
+    xytext=(0.95, 0.84),
+    xycoords="axes fraction",
+    ha="center",
+    va="center",
+    fontsize=10,
+    fontweight="bold",
+    arrowprops=dict(
+        facecolor="#153B50",
+        edgecolor="#153B50",
+        width=2,
+        headwidth=7
+    )
+)
+
+# Scale bar (5 km)
+xmin, xmax = ax.get_xlim()
+ymin, ymax = ax.get_ylim()
+
+scale_x = xmin + (xmax - xmin) * 0.06
+scale_y = ymin + (ymax - ymin) * 0.05
+
+ax.plot(
+    [scale_x, scale_x + 5000],
+    [scale_y, scale_y],
+    color="#153B50",
+    linewidth=2.5
+)
+
+ax.text(
+    scale_x + 2500,
+    scale_y + (ymax - ymin) * 0.015,
+    "5 km",
+    ha="center",
+    fontsize=8,
+    color="#153B50"
+)
+ax.set_axis_off()
+
+# Source
+fig.text(
+    0.02, 0.045,
+    "Source: Inside Airbnb (17 September 2026); "
+    "MHCLG, Dwelling Stock Estimates, Table 125 (2025).",
+    fontsize=8,
+    color="#666666"
+)
+
+# Indicator definition
+fig.text(
+    0.02, 0.018,
+    "Spatial pressure = high-intensity commercial listings "
+    "/ dwelling stock × 1,000.",
+    fontsize=8,
+    color="#666666"
+)
+
+fig.tight_layout(rect=[0, 0.08, 1, 1])
+
+# Export PNG
+fig.savefig(
+    "figures/Fig02_spatial_pressure.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
+```
+
+```{python}
+## code02.9 Export Results
+
+Path("results").mkdir(exist_ok=True)
+
+pressure_summary.to_csv(
+    "results/spatial_pressure_summary.csv",
+    index=False
+)
+
+print("Spatial pressure results exported successfully.")
 ```
 
 #### 1.3 Potential Regulatory Risk 监管风险
