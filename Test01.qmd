@@ -107,45 +107,815 @@ Overall, we consider Airbnb to be partly out of control, particularly in terms o
 
 ```{python}
 ## code01
-## Basic Data Loading 加载基础数据
-## 运行环境：JupyterLab
+```{python}
+## code01
+## Basic Data Loading
 
-## Airbnb Data
-## label: file-location-parquet
 import os
 import pandas as pd
 import geopandas as gpd
 
-ymd  = '20260917'
+# Airbnb data
+ymd = '20260917'
 city = 'London'
 host = 'https://orca.casa.ucl.ac.uk'
-url  = f'{host}/~jreades/data/{ymd}-{city}-listings.csv.gz'
+
+url = f'{host}/~jreades/data/{ymd}-{city}-listings.csv.gz'
 file = f'{ymd}-{city}-listings.csv.gz'
+
 if os.path.exists(file):
-  try:
     df = pd.read_csv(file, low_memory=False)
-  except:
-    print(f"Unable to read csv '{url}'")
-else: 
-  try:
+else:
     df = pd.read_csv(url, low_memory=False)
     df.to_csv(file, index=False)
-  except:
-    print(f"Unable to download csv '{url}'")
 
-## Read London borough boundaries
+# London borough boundaries
 borough_url = (
     "https://gis.london.gov.uk/arcgis/rest/services/apps/BIDs_service_02/"
     "MapServer/6/query?where=1%3D1&outFields=NAME&outSR=4326&f=geojson"
 )
+
 boroughs = gpd.read_file(borough_url).reset_index(drop=True)
+
+print("Airbnb dataset:", df.shape)
+print("London boroughs:", len(boroughs))
+```
+
+```{python}
+## code01.1
+## Data Checking
+
+columns = [
+    "id",
+    "room_type",
+    "minimum_nights",
+    "availability_365"
+]
+
+display(df[columns].head())
+
+# Missing values
+display(df[columns].isna().sum())
+
+# Room types
+display(df["room_type"].value_counts())
+
+# Descriptive statistics
+display(
+    df[["minimum_nights", "availability_365"]]
+    .describe()
+)
+
+# Duplicate records
+print("Duplicate listing IDs:", df["id"].duplicated().sum())
+```
+
+```{python}
+## code01.2
+## Data Munging
+
+# Create a separate dataset for Q1.1
+commercial_df = (
+    df.dropna(subset=["id"])
+    .drop_duplicates(subset=["id"])
+    .copy()
+)
+
+# Entire-home listings
+commercial_entire = commercial_df[
+    commercial_df["room_type"] == "Entire home/apt"
+].copy()
+
+# Entire-home listings allowing short stays
+commercial_shortlet = commercial_entire[
+    commercial_entire["minimum_nights"] < 90
+].copy()
+
+# Valid calendar availability
+commercial_valid = commercial_shortlet[
+    commercial_shortlet["availability_365"].between(0, 365)
+].copy()
+
+# High-intensity commercial listings
+high_intensity = commercial_valid[
+    commercial_valid["availability_365"] > 180
+].copy()
+```
+
+```{python}
+## code01.3
+## Data Summary
+
+total_listings = len(commercial_df)
+total_entire = len(commercial_entire)
+total_shortlet = len(commercial_shortlet)
+total_valid = len(commercial_valid)
+total_high = len(high_intensity)
+
+commercial_summary = pd.DataFrame({
+    "Category": [
+        "All Airbnb listings",
+        "Entire-home listings",
+        "Entire-home short-term listings",
+        "High-intensity commercial listings"
+    ],
+    "Count": [
+        total_listings,
+        total_entire,
+        total_shortlet,
+        total_high
+    ]
+})
+
+commercial_summary["Percentage (%)"] = (
+    commercial_summary["Count"] / total_listings * 100
+).round(2)
+
+display(commercial_summary)
+
+print("High-intensity listings:", total_high)
+
+print(
+    "Share of all listings:",
+    f"{total_high / total_listings:.2%}"
+)
+
+print(
+    "Share of eligible entire-home shortlets:",
+    f"{total_high / total_valid:.2%}"
+)
+
+print(
+    "Excluded due to missing or invalid availability:",
+    total_shortlet - total_valid
+)
+```
+
+```{python}
+## code01.4
+## Data Visualisation
+## Fig.1 Commercial Intensity
+
+import matplotlib.pyplot as plt
+from matplotlib.ticker import StrMethodFormatter
+from pathlib import Path
+
+# Create output directory
+Path("figures").mkdir(exist_ok=True)
+
+# Figure settings
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": [
+        "Arial", "Liberation Sans", "DejaVu Sans"
+    ],
+    "font.size": 11,
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "savefig.dpi": 300
+})
+
+# Prepare plotting data
+plot_data = commercial_summary.iloc[::-1].copy()
+
+colors = [
+    "#EE6C4D",
+    "#70C1B3",
+    "#247BA0",
+    "#153B50"
+]
+
+# Create figure
+fig, ax = plt.subplots(figsize=(10, 5))
+
+bars = ax.barh(
+    plot_data["Category"],
+    plot_data["Count"],
+    color=colors,
+    height=0.55
+)
+
+# Add count and percentage labels
+for bar, count, pct in zip(
+    bars,
+    plot_data["Count"],
+    plot_data["Percentage (%)"]
+):
+    ax.text(
+        bar.get_width() + total_listings * 0.015,
+        bar.get_y() + bar.get_height() / 2,
+        f"{count:,} ({pct:.1f}%)",
+        va="center",
+        fontsize=10,
+        color="#153B50"
+    )
+
+# Highlight the high-intensity category
+ax.get_yticklabels()[0].set_fontweight("bold")
+ax.get_yticklabels()[0].set_color("#EE6C4D")
+
+# Axis settings
+ax.set_xlim(0, total_listings * 1.25)
+ax.set_xlabel("Number of Airbnb listings")
+
+ax.xaxis.set_major_formatter(
+    StrMethodFormatter("{x:,.0f}")
+)
+
+# Figure title
+ax.set_title(
+    "High-intensity commercial Airbnb listings in London",
+    loc="left",
+    fontsize=14,
+    fontweight="bold",
+    color="#153B50",
+    pad=18
+)
+
+# Grid and borders
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.spines["bottom"].set_color("#B0B0B0")
+
+ax.tick_params(axis="y", length=0)
+
+ax.grid(
+    axis="x",
+    color="#D9D9D9",
+    linewidth=0.5,
+    alpha=0.6
+)
+
+ax.set_axisbelow(True)
+
+# Source and definition
+fig.text(
+    0.01, 0.04,
+    "Source: Inside Airbnb, London, 17 September 2026.",
+    fontsize=9,
+    color="#666666"
+)
+
+fig.text(
+    0.01, 0.01,
+    "High-intensity: entire home, minimum stay of 1–89 nights "
+    "and availability exceeding 180 days.",
+    fontsize=8,
+    color="#666666"
+)
+
+fig.tight_layout(rect=[0, 0.10, 1, 1])
+
+# Export figure
+fig.savefig(
+    "figures/Fig01_commercial_intensity.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
+```
+
+```{python}
+## code01.5
+## Export Results
+
+Path("results").mkdir(exist_ok=True)
+
+commercial_summary.to_csv(
+    "results/commercial_intensity_summary.csv",
+    index=False
+)
+
+print("Results exported successfully.")
 ```
 
 #### 1.2 Spatial Pressure 空间压力
 各 Borough 每 1,000 套住宅中的高强度商业短租的占比
 
 ```{python}
-## code02
+## code02.1 Dwelling Stock Data Loading
+
+import pandas as pd
+from pathlib import Path
+
+dwelling_file = Path("data/LiveTable125.ods")
+
+# Read the unrounded dwelling stock estimates
+dwelling_raw = pd.read_excel(
+    dwelling_file,
+    sheet_name="LT_125_unrounded",
+    engine="odf",
+    header=5
+)
+
+print("Dataset shape:", dwelling_raw.shape)
+
+display(dwelling_raw.head())
+```
+
+```{python}
+## code02.2 Dwelling Stock Data Munging
+
+# Select London local authorities using ONS codes
+dwelling_stock = dwelling_raw.loc[
+    dwelling_raw["New ONS code"]
+    .astype(str)
+    .str.match(r"^E090000\d{2}$"),
+    ["New ONS code", "Area", "2025 [p]"]
+].copy()
+
+# Rename columns
+dwelling_stock = dwelling_stock.rename(columns={
+    "New ONS code": "borough_code",
+    "Area": "borough_name",
+    "2025 [p]": "dwelling_stock"
+})
+
+# Convert dwelling stock to numeric values
+dwelling_stock["dwelling_stock"] = pd.to_numeric(
+    dwelling_stock["dwelling_stock"],
+    errors="coerce"
+)
+
+# Sort boroughs alphabetically
+dwelling_stock = dwelling_stock.sort_values(
+    "borough_name"
+).reset_index(drop=True)
+
+# Validate the dataset
+assert len(dwelling_stock) == 33
+assert dwelling_stock["borough_code"].is_unique
+assert dwelling_stock["dwelling_stock"].notna().all()
+assert dwelling_stock["dwelling_stock"].gt(0).all()
+
+print("Number of boroughs:", len(dwelling_stock))
+
+print(
+    "Total dwelling stock:",
+    f"{dwelling_stock['dwelling_stock'].sum():,.0f}"
+)
+
+display(dwelling_stock)
+```
+
+```{python}
+## code02.3 Spatial Join
+
+import geopandas as gpd
+
+# Convert borough boundaries to British National Grid
+pressure_boroughs = (
+    boroughs.to_crs("EPSG:27700")
+    .reset_index(drop=True)
+    .copy()
+)
+
+# Remove records with missing coordinates
+pressure_df = high_intensity.dropna(
+    subset=["longitude", "latitude"]
+).copy()
+
+# Convert Airbnb listings to spatial points
+pressure_points = gpd.GeoDataFrame(
+    pressure_df,
+    geometry=gpd.points_from_xy(
+        pressure_df["longitude"],
+        pressure_df["latitude"]
+    ),
+    crs="EPSG:4326"
+).to_crs("EPSG:27700")
+
+# Spatial join
+print("Total high-intensity listings:", len(high_intensity))
+pressure_joined = gpd.sjoin(
+    pressure_points,
+    pressure_boroughs[["geometry"]],
+    how="left",
+    predicate="within"
+)
+
+# Check spatial matching
+matched_count = pressure_joined.loc[
+    pressure_joined["index_right"].notna(),
+    "id"
+].nunique()
+
+print("Matched listings:", matched_count)
+print("Unmatched listings:", len(high_intensity) - matched_count)
+print("Matching rate:", f"{matched_count / len(high_intensity):.2%}")
+```
+
+```{python}
+## code02.4 Borough-level Aggregation
+
+pressure_counts = (
+    pressure_joined
+    .groupby("index_right")["id"]
+    .nunique()
+)
+
+pressure_boroughs["high_intensity_count"] = (
+    pressure_boroughs.index
+    .map(pressure_counts)
+    .fillna(0)
+    .astype(int)
+)
+
+print(
+    "Total aggregated listings:",
+    pressure_boroughs["high_intensity_count"].sum()
+)
+
+assert pressure_boroughs["high_intensity_count"].sum() == matched_count
+
+display(
+    pressure_boroughs.drop(columns="geometry")
+    .sort_values("high_intensity_count", ascending=False)
+)
+```
+
+```{python}
+## code02.5 Data Merge
+
+# Check borough name field
+print(pressure_boroughs.columns.tolist())
+
+# Standardise borough names
+def normalise_borough_name(series):
+    return (
+        series.astype(str)
+        .str.lower()
+        .str.strip()
+        .str.replace("&", "and", regex=False)
+        .str.replace(r"\s+", " ", regex=True)
+        .replace({"city of westminster": "westminster"})
+    )
+
+# Find the borough name column
+borough_name_col = next(
+    col for col in pressure_boroughs.columns
+    if col.lower() == "name"
+)
+
+pressure_boroughs["borough_key"] = normalise_borough_name(
+    pressure_boroughs[borough_name_col]
+)
+
+pressure_stock = dwelling_stock.copy()
+
+pressure_stock["borough_key"] = normalise_borough_name(
+    pressure_stock["borough_name"]
+)
+
+# Merge dwelling stock with spatial data
+pressure_map = pressure_boroughs.merge(
+    pressure_stock[
+        ["borough_key", "borough_code", "dwelling_stock"]
+    ],
+    on="borough_key",
+    how="left",
+    validate="one_to_one"
+)
+
+# Check matching results
+print("Total boroughs:", len(pressure_map))
+print(
+    "Matched dwelling stock:",
+    pressure_map["dwelling_stock"].notna().sum()
+)
+
+print("Unmatched boroughs:")
+
+display(
+    pressure_map.loc[
+        pressure_map["dwelling_stock"].isna(),
+        [borough_name_col, "borough_key"]
+    ]
+)
+
+assert len(pressure_map) == 33
+assert pressure_map["dwelling_stock"].notna().all()
+assert pressure_map["dwelling_stock"].gt(0).all()
+```
+
+```{python}
+## code02.6 Spatial Pressure Calculation
+
+pressure_map["spatial_pressure"] = (
+    pressure_map["high_intensity_count"] /
+    pressure_map["dwelling_stock"] * 1000
+)
+
+# Borough-level results
+pressure_summary = (
+    pressure_map[
+        [
+            borough_name_col,
+            "borough_code",
+            "high_intensity_count",
+            "dwelling_stock",
+            "spatial_pressure"
+        ]
+    ]
+    .rename(columns={borough_name_col: "borough_name"})
+    .sort_values("spatial_pressure", ascending=False)
+    .reset_index(drop=True)
+)
+
+display(pressure_summary.round(2))
+
+# London-wide spatial pressure
+london_pressure = (
+    pressure_summary["high_intensity_count"].sum() /
+    pressure_summary["dwelling_stock"].sum() * 1000
+)
+
+print(
+    "London-wide spatial pressure:",
+    f"{london_pressure:.2f}"
+)
+
+print(
+    "Mean borough spatial pressure:",
+    f"{pressure_summary['spatial_pressure'].mean():.2f}"
+)
+
+print(
+    "Median borough spatial pressure:",
+    f"{pressure_summary['spatial_pressure'].median():.2f}"
+)
+
+print(
+    "Highest spatial pressure:",
+    pressure_summary.iloc[0]["borough_name"]
+)
+
+print(
+    "Maximum spatial pressure:",
+    f"{pressure_summary.iloc[0]['spatial_pressure']:.2f}"
+)
+```
+
+```{python}
+## code02.7 Classification Checking
+
+import numpy as np
+
+pressure_bins = [0, 2, 5, 10, 20, np.inf]
+
+pressure_labels = [
+    "0–2",
+    ">2–5",
+    ">5–10",
+    ">10–20",
+    ">20"
+]
+
+pressure_map["pressure_class"] = pd.cut(
+    pressure_map["spatial_pressure"],
+    bins=pressure_bins,
+    labels=pressure_labels,
+    include_lowest=True
+)
+
+display(
+    pressure_map["pressure_class"]
+    .value_counts()
+    .sort_index()
+)
+```
+
+```{python}
+#| label: fig-spatial-pressure
+#| fig-cap: "Spatial pressure of high-intensity Airbnb listings across London boroughs."
+#| fig-width: 10
+#| fig-height: 6
+#| dpi: 300
+
+## code02.8 Data Visualisation
+## Fig.2 Spatial Pressure
+
+import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
+
+from matplotlib.colors import ListedColormap
+from matplotlib.patches import Patch
+from pathlib import Path
+
+# Output directory
+Path("figures").mkdir(exist_ok=True)
+
+# Colour scheme
+pressure_colors = [
+    "#F0F7F2",
+    "#B2DBBF",
+    "#70C1B3",
+    "#247BA0",
+    "#153B50"
+]
+
+pressure_cmap = ListedColormap(pressure_colors)
+
+# Figure settings
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": [
+        "Arial", "Liberation Sans", "DejaVu Sans"
+    ],
+    "font.size": 11,
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
+    "savefig.dpi": 300
+})
+
+# Create figure
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# Plot choropleth map
+pressure_map.plot(
+    column="pressure_class",
+    categorical=True,
+    cmap=pressure_cmap,
+    edgecolor="white",
+    linewidth=0.7,
+    legend=False,
+    ax=ax
+)
+
+# Add outer boundary
+pressure_map.dissolve().boundary.plot(
+    ax=ax,
+    color="#153B50",
+    linewidth=0.6
+)
+
+# Add labels for high-pressure boroughs
+
+from adjustText import adjust_text
+
+label_data = pressure_map.loc[
+    pressure_map["spatial_pressure"] > 10
+].copy()
+
+label_points = label_data.geometry.representative_point()
+
+texts = []
+
+for name, value, point in zip(
+    label_data[borough_name_col],
+    label_data["spatial_pressure"],
+    label_points
+):
+    text = ax.text(
+        point.x,
+        point.y,
+        f"{name}\n{value:.1f}",
+        fontsize=8,
+        fontweight="normal",
+        ha="center",
+        va="center",
+        color="#153B50",
+        zorder=5,
+        path_effects=[
+            pe.withStroke(
+                linewidth=2.5,
+                foreground="white"
+            )
+        ]
+    )
+
+    texts.append(text)
+
+# Adjust overlapping labels
+adjust_text(
+    texts,
+    ax=ax,
+    expand=(1.2, 1.4),
+    arrowprops={
+        "arrowstyle": "-",
+        "color": "#65727B",
+        "lw": 0.6
+    }
+)
+
+# Create custom legend
+legend_handles = [
+    Patch(
+        facecolor=color,
+        edgecolor="#CCCCCC",
+        label=label
+    )
+    for color, label in zip(
+        pressure_colors,
+        pressure_labels
+    )
+]
+
+ax.legend(
+    handles=legend_handles,
+    title="High-intensity listings\nper 1,000 dwellings",
+    loc="center left",
+    bbox_to_anchor=(1.02, 0.5),
+    frameon=False,
+    fontsize=10,
+    title_fontsize=10,
+    labelspacing=0.9
+)
+
+# Title
+ax.set_title(
+    "Spatial pressure of high-intensity Airbnb listings in London",
+    fontsize=14,
+    fontweight="bold",
+    color="#153B50",
+    loc="left",
+    pad=15
+)
+# North arrow
+ax.annotate(
+    "N",
+    xy=(0.95, 0.94),
+    xytext=(0.95, 0.84),
+    xycoords="axes fraction",
+    ha="center",
+    va="center",
+    fontsize=10,
+    fontweight="bold",
+    arrowprops=dict(
+        facecolor="#153B50",
+        edgecolor="#153B50",
+        width=2,
+        headwidth=7
+    )
+)
+
+# Scale bar (5 km)
+xmin, xmax = ax.get_xlim()
+ymin, ymax = ax.get_ylim()
+
+scale_x = xmin + (xmax - xmin) * 0.06
+scale_y = ymin + (ymax - ymin) * 0.05
+
+ax.plot(
+    [scale_x, scale_x + 5000],
+    [scale_y, scale_y],
+    color="#153B50",
+    linewidth=2.5
+)
+
+ax.text(
+    scale_x + 2500,
+    scale_y + (ymax - ymin) * 0.015,
+    "5 km",
+    ha="center",
+    fontsize=8,
+    color="#153B50"
+)
+ax.set_axis_off()
+
+# Source
+fig.text(
+    0.02, 0.045,
+    "Source: Inside Airbnb (17 September 2026); "
+    "MHCLG, Dwelling Stock Estimates, Table 125 (2025).",
+    fontsize=8,
+    color="#666666"
+)
+
+# Indicator definition
+fig.text(
+    0.02, 0.018,
+    "Spatial pressure = high-intensity commercial listings "
+    "/ dwelling stock × 1,000.",
+    fontsize=8,
+    color="#666666"
+)
+
+fig.tight_layout(rect=[0, 0.08, 1, 1])
+
+# Export PNG
+fig.savefig(
+    "figures/Fig02_spatial_pressure.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
+```
+
+```{python}
+## code02.9 Export Results
+
+Path("results").mkdir(exist_ok=True)
+
+pressure_summary.to_csv(
+    "results/spatial_pressure_summary.csv",
+    index=False
+)
+
+print("Spatial pressure results exported successfully.")
 ```
 
 #### 1.3 Potential Regulatory Risk 监管风险
@@ -600,18 +1370,13 @@ fig.show()
 ```
 
 ### 3. How many properties would be affected by the opposition's proposal?
-Draft answer due Week 9.
+    Building on the definition of professional landlords established in the previous section, this section estimates the number and proportion of potentially affected Airbnb listings and examines their spatial distribution across London boroughs.
 
 关于[潜在受影响]
-
 反对派政策强调:“all professional landlords to register their properties and face higher Council Tax rates”,这意味着，即使一套房源每年只出租30晚，只要其房东被认定为 [professional landlord]，该房源也可能受到政策影响。
-
 因此，Q3 应该建立在 Q2 对 professional landlords 的定义和筛选结果之上，而不是直接沿用 Q1 的90晚政策阈值。
-
 关于[分析方法]
-
 情景分析 + 敏感性分析(仅供参考)
-
 不需要找到一个唯一正确的 professional landlord 定义，而是需要证明[在不同的合理定义下，政策潜在影响的房源数量会发生怎样的变化]
 
 #### 3.1 Potential Policy Coverage
@@ -619,95 +1384,469 @@ Draft answer due Week 9.
 
 base: professional landlord + other factors
 
+
 ```{python}
-## code
+#| label: q3-data-preparation
+#| echo: false
+#| include: false
+
+# Reuse Q2 professional host definition (2+ entire homes)
+professional_ids = host_portfolio[
+    host_portfolio['entire_listings'] >= 2
+].index
+
+# Identify potentially affected entire-home listings
+affected_listings = entire_homes[
+    entire_homes['host_id'].isin(professional_ids)
+].copy()
+
+# Calculate policy coverage
+total_entire = len(entire_homes)
+affected_n = len(affected_listings)
+unaffected_n = total_entire - affected_n
+affected_pct = affected_n / total_entire * 100
+
+print(f"Professional hosts: {len(professional_ids):,}")
+print(f"Total entire homes: {total_entire:,}")
+print(f"Affected listings: {affected_n:,}")
+print(f"Affected share: {affected_pct:.2f}%")
 ```
 
 ```{python}
-## code
+#| label: fig-q3-policy-coverage
+#| echo: false
+#| fig-cap: "Potential coverage of the proposed registration policy among entire-home Airbnb listings. Professional hosts manage at least two entire-home listings. Source: Inside Airbnb, 17 September 2026."
+
+# Create a compact figure
+fig, ax = plt.subplots(figsize=(8, 2.5))
+
+# Plot stacked bars
+ax.barh(
+    0, affected_pct,
+    color='#153B50',
+    height=0.55
+)
+
+ax.barh(
+    0, 100 - affected_pct,
+    left=affected_pct,
+    color='#B2DBBF',
+    height=0.55
+)
+
+# Add labels inside the bars
+ax.text(
+    affected_pct / 2, 0,
+    f'Potentially affected\n{affected_n:,} ({affected_pct:.1f}%)',
+    ha='center', va='center',
+    color='white', fontsize=10, fontweight='bold'
+)
+
+ax.text(
+    affected_pct + (100 - affected_pct) / 2, 0,
+    f'Not affected\n{unaffected_n:,} ({100-affected_pct:.1f}%)',
+    ha='center', va='center',
+    color='#153B50', fontsize=10, fontweight='bold'
+)
+
+# Format axes
+ax.set_xlim(0, 100)
+ax.set_ylim(-0.45, 0.45)
+ax.set_yticks([])
+ax.set_xticks([0, 25, 50, 75, 100])
+ax.set_xticklabels(['0%', '25%', '50%', '75%', '100%'])
+
+ax.set_title(
+    'Potential Policy Coverage',
+    fontsize=16,
+    fontweight='bold',
+    color='#153B50',
+    loc='left',
+    pad=15
+)
+
+# Clean appearance
+ax.tick_params(axis='x', length=0, colors='#153B50')
+
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+# Save figure
+os.makedirs('figures', exist_ok=True)
+
+fig.tight_layout()
+
+fig.savefig(
+    'figures/Fig07.png',
+    dpi=300,
+    bbox_inches='tight',
+    facecolor='white'
+)
+
+plt.show()
 ```
+Of the 61,074 entire-home Airbnb listings in London, 32,180 (52.7%) are managed by professional hosts as defined in the previous section. The proposed policy would therefore cover more than half of this market.
 
 #### 3.2 Spatial Distribution of Affected Listings
 各 Borough 潜在受影响的整套房源比例
 
 ```{python}
-# include: false
-# %pip install adjustText
-```
+#| label: fig-q3-affected-map
+#| echo: false
+#| fig-cap: "Share of entire-home Airbnb listings managed by professional hosts across London boroughs. Professional hosts are defined as accounts managing at least two entire-home listings. Source: Inside Airbnb, 17 September 2026."
 
-```{python}
-## codeXX
-# 伦敦 Airbnb分布图
+import os
+import pandas as pd
 import geopandas as gpd
 import matplotlib.pyplot as plt
-from adjustText import adjust_text
 import matplotlib.patheffects as pe
 
-# Convert longitude and latitude to points
-map_df = df[["longitude", "latitude"]].dropna()
+from matplotlib.colors import LinearSegmentedColormap
+from adjustText import adjust_text
+from pathlib import Path
+
+
+# 1. Reuse Q2 entire-home listings
+if "entire_homes" not in globals():
+    if "df" in globals():
+        listings_source = df
+    elif "listings" in globals():
+        listings_source = listings
+    else:
+        url = (
+            "https://orca.casa.ucl.ac.uk/~jreades/data/"
+            "20260917-London-listings.csv.gz"
+        )
+        listings_source = pd.read_csv(url, low_memory=False)
+
+    entire_homes = listings_source[
+        listings_source["room_type"] == "Entire home/apt"
+    ].copy()
+
+entire_homes_map = (
+    entire_homes
+    .dropna(subset=["id"])
+    .drop_duplicates(subset="id")
+    .copy()
+)
+
+# Identify professional hosts (2+ entire homes)
+entire_counts = entire_homes_map.groupby("host_id")["id"].count()
+professional_ids = entire_counts[entire_counts >= 2].index
+
+
+# 2. Load the same borough boundaries as Q1
+if "boroughs" not in globals():
+    borough_url = (
+        "https://gis.london.gov.uk/arcgis/rest/services/apps/BIDs_service_02/"
+        "MapServer/6/query?where=1%3D1&outFields=NAME&outSR=4326&f=geojson"
+    )
+    boroughs = gpd.read_file(borough_url).reset_index(drop=True)
+
+boroughs_map = (
+    boroughs
+    .to_crs("EPSG:27700")
+    .reset_index(drop=True)
+    .copy()
+)
+
+# Identify borough name column
+borough_name_col = next(
+    col for col in boroughs_map.columns
+    if col.lower() == "name"
+)
+
+assert len(boroughs_map) == 33, "Expected 33 London boroughs."
+
+
+# 3. Prepare affected listing points
+map_df = entire_homes_map[
+    ["id", "host_id", "longitude", "latitude"]
+].copy()
+
+map_df["longitude"] = pd.to_numeric(
+    map_df["longitude"], errors="coerce"
+)
+
+map_df["latitude"] = pd.to_numeric(
+    map_df["latitude"], errors="coerce"
+)
+
+map_df = map_df.dropna(
+    subset=["longitude", "latitude"]
+)
+
+# Identify potentially affected listings
+map_df["affected"] = map_df["host_id"].isin(professional_ids)
+
+# Convert coordinates to spatial points
 points = gpd.GeoDataFrame(
     map_df,
-    geometry=gpd.points_from_xy(map_df["longitude"], map_df["latitude"]),
-    crs="EPSG:4326",
-)
+    geometry=gpd.points_from_xy(
+        map_df["longitude"],
+        map_df["latitude"]
+    ),
+    crs="EPSG:4326"
+).to_crs("EPSG:27700")
 
-# Match each point to its borough
+
+# 4. Spatial join
 joined = gpd.sjoin(
-    points, boroughs[["geometry"]], how="left", predicate="within"
+    points,
+    boroughs_map[["geometry"]],
+    how="inner",
+    predicate="within"
 )
 
-# Count records by borough and keep boroughs with zero matches
-counts = joined["index_right"].value_counts()
-boroughs["listing_count"] = boroughs.index.map(counts).fillna(0).astype(int)
+# Count entire homes and affected listings by borough
+counts = (
+    joined
+    .groupby("index_right")
+    .agg(
+        total=("id", "nunique"),
+        affected=("affected", "sum")
+    )
+)
 
-boroughs_map = boroughs.to_crs("EPSG:27700")
+# Attach counts to borough boundaries
+boroughs_map = boroughs_map.join(counts)
+
+boroughs_map[["total", "affected"]] = (
+    boroughs_map[["total", "affected"]].fillna(0)
+)
+
+# Calculate affected share (%)
+boroughs_map["affected_share"] = (
+    boroughs_map["affected"]
+    / boroughs_map["total"].replace(0, float("nan"))
+    * 100
+)
+
+
+# 5. Define colour scheme
+cmap = LinearSegmentedColormap.from_list(
+    "policy_colours",
+    [
+        "#F0F7F2",
+        "#B2DBBF",
+        "#70C1B3",
+        "#247BA0",
+        "#153B50"
+    ]
+)
+
+
+# 6. Create choropleth map
+fig, ax = plt.subplots(figsize=(8, 8))
+
+boroughs_map.plot(
+    column="affected_share",
+    cmap=cmap,
+    edgecolor="white",
+    linewidth=0.7,
+    legend=True,
+    legend_kwds={
+        "label": "Affected entire-home listings (%)",
+        "orientation": "horizontal",
+        "shrink": 0.75,
+        "pad": 0.03
+    },
+    missing_kwds={
+        "color": "#EEEEEE",
+        "label": "No data"
+    },
+    ax=ax
+)
+
+# Add outer London boundary
+boroughs_map.dissolve().boundary.plot(
+    ax=ax,
+    color="#153B50",
+    linewidth=0.6
+)
+
+
+# 7. Add all borough names
 label_points = boroughs_map.geometry.representative_point()
 
-# Colour boroughs by listing count
-fig, ax = plt.subplots(figsize=(10, 8))
-boroughs_map.plot(
-    column="listing_count",
-    cmap="Reds",
-    edgecolor="white",
-    linewidth=0.6,
-    legend=True,
-    legend_kwds={"label": "Number of Airbnb listing records"},
-    ax=ax,
-)
-
-# Add borough labels and move overlapping labels apart
 labels = []
-for name, point in zip(boroughs_map["name"], label_points):
+
+for name, point in zip(
+    boroughs_map[borough_name_col],
+    label_points
+):
     label = ax.text(
-        point.x, point.y, name,
-        ha="center", va="center", fontsize=6,
-        path_effects=[pe.withStroke(linewidth=1.5, foreground="white")],
+        point.x,
+        point.y,
+        name,
+        ha="center",
+        va="center",
+        fontsize=6,
+        color="#153B50",
+        path_effects=[
+            pe.withStroke(
+                linewidth=1.5,
+                foreground="white"
+            )
+        ]
     )
+
     labels.append(label)
 
-ax.set_title("Airbnb listings by London borough")
+
+# 8. Format map
+ax.set_title(
+    "Spatial Distribution of Affected Listings",
+    fontsize=16,
+    fontweight="bold",
+    color="#153B50",
+    loc="left",
+    pad=15
+)
+
 ax.set_axis_off()
+
 fig.tight_layout()
-### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
 
-### 5. Can the story be reframed as a positive one about social mobility or housing opportunity?
-
-
-## References
+# Adjust overlapping borough labels
 adjust_text(
     labels,
     ax=ax,
-    arrowprops={"arrowstyle": "-", "color": "0.45", "lw": 0.5},
+    expand=(1.2, 1.4),
+    arrowprops={
+        "arrowstyle": "-",
+        "color": "#65727B",
+        "lw": 0.5
+    }
 )
+
+
+# 9. Save figure
+Path("figures").mkdir(exist_ok=True)
+
+fig.savefig(
+    "figures/Fig08.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
 plt.show()
+
+
+# 10. Check spatial matching
+print("Number of boroughs:", len(boroughs_map))
+print("Total entire-home listings:", len(entire_homes_map))
+print("Mapped listings:", joined["id"].nunique())
+print("Affected mapped listings:", int(boroughs_map["affected"].sum()))
+
+display(
+    boroughs_map[
+        [borough_name_col, "total", "affected", "affected_share"]
+    ].sort_values("affected_share", ascending=False).round(2)
+)
 ```
+The map shows higher shares of potentially affected listings in central London, particularly in Westminster, the City of London and Kensington and Chelsea. In contrast, lower shares are found across parts of southern Inner London and northern Outer London, particularly in boroughs such as Lewisham and Waltham Forest.
+
+```{python}
 
 #### 3.3 Affected Listings by Borough
 潜在受影响房源数量最多的 Borough 排名
 
 ```{python}
-## code
+#| label: fig-q3-affected-boroughs
+#| echo: false
+#| fig-cap: "Top 10 London boroughs by the number of potentially affected entire-home Airbnb listings. Professional hosts are defined as accounts managing at least two entire-home listings. Source: Inside Airbnb, 17 September 2026."
+
+import matplotlib.pyplot as plt
+from matplotlib.ticker import StrMethodFormatter
+from pathlib import Path
+
+# Select the top 10 boroughs by affected listing count
+top_boroughs = (
+    boroughs_map[[borough_name_col, "affected"]]
+    .copy()
+    .assign(affected=lambda x: x["affected"].fillna(0).astype(int))
+    .sort_values("affected", ascending=False)
+    .head(10)
+    .sort_values("affected")
+)
+
+# Create figure
+fig, ax = plt.subplots(figsize=(8, 5.5))
+
+# Plot horizontal bars
+bars = ax.barh(
+    top_boroughs[borough_name_col],
+    top_boroughs["affected"],
+    color="#153B50",
+    height=0.65
+)
+
+# Add listing counts
+for bar in bars:
+    count = bar.get_width()
+
+    ax.text(
+        count + top_boroughs["affected"].max() * 0.015,
+        bar.get_y() + bar.get_height() / 2,
+        f"{count:,.0f}",
+        va="center",
+        fontsize=10,
+        color="#153B50"
+    )
+
+# Format axes
+ax.set_xlim(0, top_boroughs["affected"].max() * 1.18)
+ax.set_xlabel(
+    "Number of potentially affected entire-home listings",
+    fontsize=11
+)
+
+ax.xaxis.set_major_formatter(
+    StrMethodFormatter("{x:,.0f}")
+)
+
+# Add title
+ax.set_title(
+    "Top 10 Boroughs by Affected Listings",
+    fontsize=16,
+    fontweight="bold",
+    color="#153B50",
+    loc="left",
+    pad=15
+)
+
+# Format grid and ticks
+ax.grid(
+    axis="x",
+    color="#D9D9D9",
+    linewidth=0.5,
+    alpha=0.6
+)
+
+ax.set_axisbelow(True)
+ax.tick_params(axis="y", length=0)
+
+# Remove unnecessary borders
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+# Save figure
+Path("figures").mkdir(exist_ok=True)
+
+fig.tight_layout()
+
+fig.savefig(
+    "figures/Fig09.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
 ```
+Westminster has the largest number of potentially affected listings (6,761), followed by Kensington and Chelsea (3,894) and Camden (2,779). Together, these three boroughs account for 41.7% of all potentially affected listings in London. By contrast, the City of London has the highest affected share in Figure 8 but only 443 affected listings, placing it outside the top ten by absolute count.
 
 ### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
 
