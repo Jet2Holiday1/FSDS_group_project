@@ -453,8 +453,233 @@ plt.show()
 ```
 
 #### Defining Professional Hosts
+```{python}
+#| label: q2-professional-hosts
+#| echo: false
+
+broad_hosts = host_portfolio[
+    host_portfolio['all_listings'] >= 2
+].copy()
+
+baseline_hosts = host_portfolio[
+    host_portfolio['entire_listings'] >= 2
+].copy()
+
+strict_hosts = host_portfolio[
+    host_portfolio['entire_listings'] >= 5
+].copy()
+
+print(f'Broad: {len(broad_hosts):,} host accounts')
+
+print(f'Baseline: {len(baseline_hosts):,} host accounts')
+
+print(f'Strict: {len(strict_hosts):,} host accounts')
+```
 
 #### Sensitivity Analysis
+```{python}
+#| label: q2-professional-host-summary
+#| echo: false
+
+total_hosts = len(host_portfolio)
+
+total_entire = host_portfolio['entire_listings'].sum()
+
+def professional_summary(hosts):
+    host_count = len(hosts)
+
+    host_share = host_count / total_hosts * 100
+
+    entire_count = hosts['entire_listings'].sum()
+
+    entire_share = entire_count / total_entire * 100
+
+    return [host_count, host_share, entire_count, entire_share]
+
+professional_stats = pd.DataFrame(
+    [
+        professional_summary(broad_hosts),
+        professional_summary(baseline_hosts),
+        professional_summary(strict_hosts)
+    ],
+    index=['Broad', 'Baseline', 'Strict'],
+    columns=[
+        'Host accounts',
+        'Host share (%)',
+        'Entire-home listings',
+        'Entire-home share (%)'
+    ]
+)
+
+print(professional_stats.round(2))
+```
+
+##### Figure 6: Professional Host Concentration
+
+```{python}
+#| label: fig-professional-hosts
+#| echo: false
+#| fig-cap: "Professional host accounts and their share of entire-home listings under three alternative definitions. Broad: at least two listings of any type; Baseline: at least two entire-home listings; Strict: at least five entire-home listings. Source: Inside Airbnb, London, 17 September 2026."
+
+colors = ['#70C1B3', '#247BA0', '#F3A712']
+
+definitions = professional_stats.index
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 8), sharey=True)
+
+# Panel A: Professional host accounts
+
+axes[0].barh(
+    definitions,
+    professional_stats['Host share (%)'],
+    color=colors,
+    height=0.5
+)
+
+axes[0].set_title('(a) Share of host accounts',
+                  fontweight='bold', color='#153B50')
+
+axes[0].set_xlabel('Share of all host accounts (%)')
+
+# Panel B: Entire-home listings managed
+
+axes[1].barh(
+    definitions,
+    professional_stats['Entire-home share (%)'],
+    color=colors,
+    height=0.5
+)
+
+axes[1].set_title('(b) Share of entire-home listings managed',
+                  fontweight='bold', color='#153B50')
+
+axes[1].set_xlabel('Share of all entire-home listings (%)')
+
+# Add data labels
+
+for i in range(len(definitions)):
+
+    host_count = professional_stats['Host accounts'].iloc[i]
+    host_share = professional_stats['Host share (%)'].iloc[i]
+
+    entire_count = professional_stats['Entire-home listings'].iloc[i]
+    entire_share = professional_stats['Entire-home share (%)'].iloc[i]
+
+    axes[0].text(
+        host_share + 2, i,
+        f'{host_count:,.0f} ({host_share:.2f}%)',
+        va='center', fontsize=10
+    )
+
+    axes[1].text(
+        entire_share + 2, i,
+        f'{entire_count:,.0f} ({entire_share:.2f}%)',
+        va='center', fontsize=10
+    )
+
+# Unified axis settings
+
+for ax in axes:
+
+    ax.set_xlim(0, 100)
+    ax.set_xticks(np.arange(0, 101, 20))
+
+    ax.grid(axis='x', color='#DDDDDD', linewidth=0.5)
+    ax.set_axisbelow(True)
+
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
+axes[0].invert_yaxis()
+
+# Overall title
+
+fig.suptitle(
+    'Professional Hosts under Alternative Definitions',
+    fontsize=16,
+    fontweight='bold',
+    color='#153B50'
+)
+
+fig.tight_layout(rect=[0, 0, 1, 0.94])
+
+# Export figure
+
+os.makedirs('figures', exist_ok=True)
+
+fig.savefig('figures/Fig06.png',
+            dpi=300,
+            bbox_inches='tight',
+            facecolor='white')
+
+plt.show()
+```
+
+
+#### Data Sharing for Q3
+
+```{python}
+#| label: q2-host-classification-export
+#| echo: false
+
+host_classification = host_portfolio.copy()
+
+host_classification['Broad'] = host_classification['all_listings'] >= 2
+
+host_classification['Baseline'] = host_classification['entire_listings'] >= 2
+
+host_classification['Strict'] = host_classification['entire_listings'] >= 5
+
+host_classification = host_classification.reset_index()
+
+print(host_classification.head())
+
+print(host_classification.shape)
+
+print(host_classification[['Broad', 'Baseline', 'Strict']].sum())
+```
+
+```{python}
+#| label: q2-q3-data-merge
+#| echo: false
+
+q3_listings = entire_homes[
+    ['id', 'host_id', 'room_type', 'neighbourhood_cleansed',
+     'latitude', 'longitude']
+].copy()
+
+q3_listings = q3_listings.merge(
+    host_classification,
+    on='host_id',
+    how='left',
+    validate='many_to_one'
+)
+
+print(q3_listings.head())
+
+print(q3_listings.shape)
+
+print(q3_listings[['Broad', 'Baseline', 'Strict']].isna().sum())
+
+print(q3_listings[['Broad', 'Baseline', 'Strict']].sum())
+```
+
+```{python}
+#| label: q2-data-export
+#| echo: false
+
+os.makedirs('data', exist_ok=True)
+
+host_classification.to_csv(
+    'data/Q2_host_classification.csv',
+    index=False
+)
+
+q3_listings.to_csv(
+    'data/Q2_entire_home_listings.csv',
+    index=False
+)
+```
 
 #### Findings and Policy Implications
 
