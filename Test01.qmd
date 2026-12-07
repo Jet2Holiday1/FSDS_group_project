@@ -96,10 +96,12 @@ Overall, we consider Airbnb to be partly out of control, particularly in terms o
 
 
 #### 1.0 Background
-如何定义“out of control”？我们选定的几个变量，分别有什么含义
+We assess whether Airbnb in London is “out of control” by looking at three aspects: commercial intensity, spatial pressure and potential regulatory risk. Specifically, we examine how many listings meet our high-intensity commercial criteria, how many of these listings there are per 1,000 dwellings in each borough, and what proportion of entire-home listings are estimated to have been rented for more than 90 nights.
 
 #### 1.1 Commercial Intensity 商业强度
-高商业强度短租 = 整租(Entire home) + 支持短租(minimum_nights) < 90 + 预测可订天数(estimated_occupancy_l365d) > 180(180到底怎么来的)
+We classify Airbnb listings that meet three conditions as high-intensity commercial listings: they offer an entire home, have a minimum stay of fewer than 90 nights, and are marked as available for more than 180 days over the next 365 days. The 180-day threshold is based on the study by Shabrina et al. The study assumes that 50% of available nights would be booked, so 180 available nights would correspond to about 90 booked nights.
+
+Of the 91,954 Airbnb listings in London, 26,258 meet these conditions, accounting for 28.6% of all listings and 43.4% of entire-home listings with a minimum stay of fewer than 90 nights.
 
 ```{python}
 ## 请按照实验步骤/需求进行分块，便于移动和修改
@@ -404,7 +406,9 @@ print("Results exported successfully.")
 ```
 
 #### 1.2 Spatial Pressure 空间压力
-各 Borough 每 1,000 套住宅中的高强度商业短租的占比
+In order to compare the concentration of these listings relative to local housing stock, we calculated the number of high-intensity commercial listings per 1,000 dwellings in each district. Across London, there are 6.8 high-intensity listings per 1,000 dwellings. The highest rates are in the City of London (46.1), Westminster (33.7) and Kensington and Chelsea (27.4). Among the 33 local authorities, 20 have five or fewer high-intensity listings per 1,000 dwellings.
+
+Westminster has the most high-intensity listings, with 4,501. The City of London has 358 listings. Because it has a much smaller housing stock, it has the highest rate per 1,000 dwellings.
 
 ```{python}
 ## code02.1 Dwelling Stock Data Loading
