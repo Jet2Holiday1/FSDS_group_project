@@ -178,13 +178,12 @@ Draft answer due Week 7.
  
 ### 2. How many professional landlords are there?
 
-::: {.duedate}
-
-#### Data Preparation and Inspection
-#### Data Preparation
 ```{python}
 #| label: q2-load-data
-#| echo: false
+#| include: false
+
+# Data Preparation and Inspection
+# Data Preparation
 
 import os
 import pandas as pd
@@ -206,7 +205,7 @@ else:
 ```
 ```{python}
 #| label: q2-data-inspection
-#| echo: false
+#| include: false
 
 print(listings.shape)
 
@@ -221,10 +220,11 @@ print(listings['id'].duplicated().sum())
 print(listings['room_type'].value_counts())
 ```
 
-#### Host Portfolio Size
 ```{python}
 #| label: q2-host-portfolio
-#| echo: false
+#| include: false
+
+# Host Portfolio Scale
 
 all_counts = listings.groupby('host_id')['id'].count()
 
@@ -244,11 +244,11 @@ print(host_portfolio.sum())
 
 print(host_portfolio.describe())
 ```
-##### Portfolio Distribution
 
 ```{python}
 #| label: q2-portfolio-distribution
-#| echo: false
+#| include: false
+# Portfolio Distribution
 
 bins = [-1, 0, 1, 4, 9, np.inf]
 labels = ['0', '1', '2–4', '5–9', '10+']
@@ -278,12 +278,12 @@ print('Entire-home listings:')
 print(entire_distribution)
 ```
 
-#### Market Concentration
-##### Lorenz Curve
-
 ```{python}
 #| label: q2-lorenz-curve
-#| echo: false
+#| include: false
+
+# Market Concentration
+# Lorenz Curve
 
 def lorenz_curve(counts):
     sorted_counts = counts.sort_values()
@@ -315,11 +315,11 @@ print('Number of points:', len(x_all), len(x_entire))
 print('End points:', x_all[-1], y_all[-1], x_entire[-1], y_entire[-1])
 ```
 
-##### Gini Coefficient
-
 ```{python}
 #| label: q2-gini-coefficient
-#| echo: false
+#| include: false
+
+# Gini Coefficient
 
 def gini_coefficient(x, y):
     area = np.trapezoid(y, x)
@@ -334,11 +334,10 @@ print(f'Gini coefficient (all listings): {gini_all:.4f}')
 print(f'Gini coefficient (entire-home listings): {gini_entire:.4f}')
 ```
 
-##### Top 10% Market Share
-
 ```{python}
 #| label: q2-top10-market-share
-#| echo: false
+#| include: false
+# Top 10% Market Share
 
 def top10_share(counts):
     sorted_counts = counts.sort_values(ascending=False)
@@ -360,12 +359,15 @@ print(f'All listings: {top_n_all:,} hosts manage {top_listings_all:,} listings (
 print(f'Entire homes: {top_n_entire:,} hosts manage {top_listings_entire:,} listings ({top_share_entire:.2f}%).')
 ```
 
-##### Figure 5: Market Concentration
+It is estimated that about 5161 Airbnb landlord accounts in London can be classified as potential professional operators. These accounts represent only 10.05% of all landlord accounts, but they manage 52.69% of the entire home. This indicates that targeted regulation can cover a considerable part of London's short-term rental market without requiring all landlords to meet the same requirements.
+
+The distribution of listings also supports this targeted method. As shown in @fig-lorenz, according to the individual ranking, the largest 10% accounts manage 44.04% of all listings and 52.61% of the entire home listings. The Gini coefficients of 0.408 and 0.615 respectively further imply this concentration phenomenon. These findings mean that special attention should be paid to multi-listing operators when formulating regulatory policies for the commercial use of housing.
+
 
 ```{python}
 #| label: fig-lorenz
 #| echo: false
-#| fig-cap: "Concentration of Airbnb listings among host accounts in London. Both curves include all 51,348 host accounts, including those managing no entire-home listings. Accounts are ranked separately by listing type. Source: Inside Airbnb, 17 September 2026."
+#| fig-cap: "Concentration of Airbnb listings among host accounts in London. Both curves include all 51,348 host accounts, including those managing no entire home listings. Accounts are ranked separately by listing type. Source: Inside Airbnb, 17 September 2026."
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
@@ -452,10 +454,12 @@ fig.savefig('figures/Fig05.png',
 plt.show()
 ```
 
-#### Defining Professional Hosts
+
 ```{python}
 #| label: q2-professional-hosts
-#| echo: false
+#| include: false
+
+# Defining Professional Hosts
 
 broad_hosts = host_portfolio[
     host_portfolio['all_listings'] >= 2
@@ -476,10 +480,11 @@ print(f'Baseline: {len(baseline_hosts):,} host accounts')
 print(f'Strict: {len(strict_hosts):,} host accounts')
 ```
 
-#### Sensitivity Analysis
 ```{python}
 #| label: q2-professional-host-summary
-#| echo: false
+#| include: false
+
+# Sensitivity Analysis
 
 total_hosts = len(host_portfolio)
 
@@ -514,12 +519,15 @@ professional_stats = pd.DataFrame(
 print(professional_stats.round(2))
 ```
 
-##### Figure 6: Professional Host Concentration
+We define potential professional operators as landlord accounts that manage at least two sets of entire home. This hypothesis draws on a study which believes that having multiple sets of entire home listings is a stronger indicator of commercial rental than real family sharing [@simcock2023]. This threshold also avoids the automatic classification of families with multiple private rooms as professional landlords.
+
+Sensitivity analysis (@fig-professional-hosts) shows that the broad definition (≥2 random type of listings) [@xie2021] covers 56% of entire home listings, while the strict definition (≥5 entire homes, refer to @simcock2023) covers 38%. The baseline contains 53%, achieving a balance between the risks of over broad classification and insufficient regulatory coverage, and providing a reasonable basis for targeted policies.
+
 
 ```{python}
 #| label: fig-professional-hosts
 #| echo: false
-#| fig-cap: "Professional host accounts and their share of entire-home listings under three alternative definitions. Broad: at least two listings of any type; Baseline: at least two entire-home listings; Strict: at least five entire-home listings. Source: Inside Airbnb, London, 17 September 2026."
+#| fig-cap: "Professional host accounts and their share of entire home listings under three alternative definitions. Broad: at least two listings of any type; Baseline: at least two entire home listings; Strict: at least five entire home listings. Source: Inside Airbnb, London, 17 September 2026."
 
 colors = ['#70C1B3', '#247BA0', '#F3A712']
 
@@ -615,12 +623,19 @@ fig.savefig('figures/Fig06.png',
 plt.show()
 ```
 
+However, professional operators may manage rather than own real estate [@bosma2022]. Therefore, the baseline standard should be used as the basis for preliminary registration screening, and property rights and commercial activities should be verified before additional municipal taxes are imposed. This can reduce the risk of unfair classification and help estimate the scope of potential policy impact.
 
-#### Data Sharing for Q3
+
+## References
+
+::: {#refs}
+:::
 
 ```{python}
 #| label: q2-host-classification-export
-#| echo: false
+#| include: false
+
+# Data Sharing for Q3
 
 host_classification = host_portfolio.copy()
 
@@ -641,7 +656,7 @@ print(host_classification[['Broad', 'Baseline', 'Strict']].sum())
 
 ```{python}
 #| label: q2-q3-data-merge
-#| echo: false
+#| include: false
 
 q3_listings = entire_homes[
     ['id', 'host_id', 'room_type', 'neighbourhood_cleansed',
@@ -666,7 +681,7 @@ print(q3_listings[['Broad', 'Baseline', 'Strict']].sum())
 
 ```{python}
 #| label: q2-data-export
-#| echo: false
+#| include: false
 
 os.makedirs('data', exist_ok=True)
 
@@ -681,14 +696,14 @@ q3_listings.to_csv(
 )
 ```
 
-#### Findings and Policy Implications
 
 
 
 
 
 
-:::
+
+
  
 ### 3. How many properties would be affected by the opposition's proposal?
 
