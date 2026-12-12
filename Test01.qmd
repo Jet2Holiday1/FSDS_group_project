@@ -3,6 +3,8 @@ date: last-modified
 bibliography: bio.bib
 csl: harvard-cite-them-right.csl
 title: jet2holiday Group Project
+fig-cap-location: bottom
+fig-align: center
 execute:
   echo: false
   freeze: true
@@ -333,6 +335,8 @@ print(
 ```
 
 ```{python}
+#| label: fig-commercial-intensity
+#| fig-cap: "High-intensity commercial Airbnb listings in London."
 ## code01.4
 ## Data Visualisation
 ## Fig.1 Commercial Intensity
@@ -1067,7 +1071,7 @@ The study found that about 21% of all entire-home listings were rented out for m
 
 ```{python}
 #| label: fig-entire-home-distribution
-#| fig-cap: Spatial Distribution of Entire-home Airbnb Listings.
+#| fig-cap: Spatial distribution of entire-home Airbnb listings.
 
 ## Data visualization
 # scatter plot 绘制散点图
@@ -1368,7 +1372,7 @@ Besides, the figure below also shows that boroughs with relatively high potentia
 
 ```{python}
 #| label: fig-regulatory-risk
-#| fig-cap: Potential Regulatory Risk of Airbnb in London by Borough.
+#| fig-cap: Potential regulatory risk of Airbnb in London by borough.
 
 
 ## Data visualization
