@@ -468,7 +468,7 @@ commercial_summary.to_csv(
     index=False
 )
 
-print("Results exported successfully.")
+# print("Results exported successfully.")
 ```
 
 #### 1.2 Spatial Pressure 空间压力
@@ -998,7 +998,7 @@ pressure_summary.to_csv(
     index=False
 )
 
-print("Spatial pressure results exported successfully.")
+# print("Spatial pressure results exported successfully.")
 ```
 
 #### 1.3 Potential Regulatory Risk 监管风险
