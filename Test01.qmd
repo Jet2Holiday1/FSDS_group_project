@@ -47,6 +47,82 @@ jupyter:
     name: python3
 ---
 
+```{=html}
+<style>
+@media print {
+
+    /* A4 page settings */
+    @page {
+        size: A4 portrait;
+        margin: 25mm 30mm 25mm 40mm;
+    }
+
+    /* Remove fixed page width */
+    html, body, main, #quarto-content, #quarto-document-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+    }
+
+    /* Hide navigation and sidebar */
+    #TOC, #quarto-sidebar, #quarto-margin-sidebar,
+    .sidebar, .quarto-navigation, .code-copy-button {
+        display: none !important;
+    }
+
+    /* Reset document grid */
+    .page-columns {
+        display: block !important;
+    }
+
+    /* Fit all figures within the printable area */
+    img, svg, canvas {
+        max-width: 100% !important;
+        height: auto !important;
+        object-fit: contain !important;
+    }
+
+    /* Prevent figure clipping and splitting */
+    figure, .quarto-figure, .cell,
+    .cell-output, .cell-output-display,
+    .figure, .figure-img {
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+    }
+
+    figure, .quarto-figure, .cell-output-display {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    /* Centre figures */
+    figure img, .cell-output-display img {
+        display: block !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    /* Keep figure captions together */
+    figcaption, .figure-caption {
+        break-inside: avoid !important;
+        font-size: 10pt;
+    }
+
+    /* Preserve map and chart colours */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+</style>
+```
+
 ## Declaration of Authorship {.unnumbered .unlisted}
 
 We, [jet2holiday], pledge our honour that the work presented in this assessment is our own. Where information has been derived from other sources, we confirm that this has been indicated in the work. Where a Large Language Model such as ChatGPT has been used we confirm that we have made its contribution to the final submission clear.
@@ -392,7 +468,7 @@ commercial_summary.to_csv(
     index=False
 )
 
-print("Results exported successfully.")
+# print("Results exported successfully.")
 ```
 
 #### 1.2 Spatial Pressure 空间压力
@@ -922,7 +998,7 @@ pressure_summary.to_csv(
     index=False
 )
 
-print("Spatial pressure results exported successfully.")
+# print("Spatial pressure results exported successfully.")
 ```
 
 #### 1.3 Potential Regulatory Risk 监管风险
@@ -990,8 +1066,7 @@ Overall spatial distribution
 The study found that about 21% of all entire-home listings were rented out for more than 90 days, suggesting that these properties may potentially violate the relevant regulations. We also found that these properties with potential regulatory risks were largely concentrated in central London areas, such as Westminster, Camden, the City of London, and Hammersmith and Fulham.
 
 ```{python}
-# code03.2
-#| label: fig-spatial-distrubution
+#| label: fig-entire-home-distribution
 #| fig-cap: Spatial Distribution of Entire-home Airbnb Listings.
 
 ## Data visualization
