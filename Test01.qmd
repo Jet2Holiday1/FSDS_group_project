@@ -96,17 +96,17 @@ Overall, we consider Airbnb to be partly out of control, particularly in terms o
 
 
 #### 1.0 Background
-如何定义“out of control”？我们选定的几个变量，分别有什么含义
+We assess whether Airbnb in London is “out of control” by looking at three aspects: commercial intensity, spatial pressure and potential regulatory risk. Specifically, we examine how many listings meet our high-intensity commercial criteria, how many of these listings there are per 1,000 dwellings in each borough, and what proportion of entire-home listings are estimated to have been rented for more than 90 nights.
 
 #### 1.1 Commercial Intensity 商业强度
-高商业强度短租 = 整租(Entire home) + 支持短租(minimum_nights) < 90 + 预测可订天数(estimated_occupancy_l365d) > 180(180到底怎么来的)
+We classify Airbnb listings that meet three conditions as high-intensity commercial listings: they offer an entire home, have a minimum stay of fewer than 90 nights, and are marked as available for more than 180 days over the next 365 days. The 180-day threshold is based on the study by Shabrina et al. The study assumes that 50% of available nights would be booked, so 180 available nights would correspond to about 90 booked nights.
+
+Of the 91,954 Airbnb listings in London, 26,258 meet these conditions, accounting for 28.6% of all listings and 43.4% of entire-home listings with a minimum stay of fewer than 90 nights.
 
 ```{python}
 ## 请按照实验步骤/需求进行分块，便于移动和修改
 ```
 
-```{python}
-## code01
 ```{python}
 ## code01
 ## Basic Data Loading
@@ -137,8 +137,23 @@ borough_url = (
 
 boroughs = gpd.read_file(borough_url).reset_index(drop=True)
 
+boroughs_map = (
+    boroughs
+    .to_crs("EPSG:27700")
+    .reset_index(drop=True)
+    .copy()
+)
+
 print("Airbnb dataset:", df.shape)
 print("London boroughs:", len(boroughs))
+```
+
+```{python}
+# make the picture Clearly
+from matplotlib_inline.backend_inline import set_matplotlib_formats
+set_matplotlib_formats('retina')
+from adjustText import adjust_text
+import matplotlib.patheffects as pe
 ```
 
 ```{python}
@@ -391,7 +406,9 @@ print("Results exported successfully.")
 ```
 
 #### 1.2 Spatial Pressure 空间压力
-各 Borough 每 1,000 套住宅中的高强度商业短租的占比
+In order to compare the concentration of these listings relative to local housing stock, we calculated the number of high-intensity commercial listings per 1,000 dwellings in each district. Across London, there are 6.8 high-intensity listings per 1,000 dwellings. The highest rates are in the City of London (46.1), Westminster (33.7) and Kensington and Chelsea (27.4). Among the 33 local authorities, 20 have five or fewer high-intensity listings per 1,000 dwellings.
+
+Westminster has the most high-intensity listings, with 4,501. The City of London has 358 listings. Because it has a much smaller housing stock, it has the highest rate per 1,000 dwellings.
 
 ```{python}
 ## code02.1 Dwelling Stock Data Loading
@@ -688,10 +705,10 @@ display(
 
 ```{python}
 #| label: fig-spatial-pressure
-#| fig-cap: "Spatial pressure of high-intensity Airbnb listings across London boroughs."
-#| fig-width: 10
-#| fig-height: 6
+#| fig-cap: Spatial pressure of high-intensity Airbnb listings across London boroughs.
 #| dpi: 300
+#| fig-height: 6
+#| fig-width: 10
 
 ## code02.8 Data Visualisation
 ## Fig.2 Spatial Pressure
@@ -969,11 +986,10 @@ print(f"Percentage: {over_90_pct:.2f}%")
 # scatter plot 绘制散点图
 import geopandas as gpd
 import matplotlib.pyplot as plt
-# make the picture Clearly
-from matplotlib_inline.backend_inline import set_matplotlib_formats
-set_matplotlib_formats('retina')
-from adjustText import adjust_text
+import geopandas as gpd
+import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
+from adjustText import adjust_text
 
 # Convert longitude and latitude to points
 over_90_points = gpd.GeoDataFrame(
@@ -992,10 +1008,14 @@ under_90_points = gpd.GeoDataFrame(
     crs="EPSG:4326"
 )
 
+# Prepare borough boundaries and label points
+boroughs_map = boroughs.to_crs("EPSG:27700").copy()
+symbol_points = boroughs_map.geometry.representative_point()
+
 # Plot London borough boundaries
 fig, ax = plt.subplots(figsize=(10, 8))
 
-boroughs.to_crs("EPSG:27700").plot(
+boroughs_map.plot(
     color="#F5F5F5",
     edgecolor="#B0B0B0",
     linewidth=0.6,
@@ -1067,6 +1087,14 @@ ax.legend(
 )
 
 ax.set_axis_off()
+
+# Export PNG
+fig.savefig(
+    "figures/Fig03_regulatory_risk.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
 
 plt.tight_layout()
 plt.show()
@@ -1256,6 +1284,14 @@ ax.set_title(
 
 ax.set_axis_off()
 
+# Export PNG
+fig.savefig(
+    "figures/Fig04_regulatory_risk_Choropleth+Proportional.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
 plt.tight_layout()
 plt.show()
 ```
@@ -1269,16 +1305,389 @@ plt.show()
 ```
 
 ```{python}
+## code04.1
+## Data munging
+
+import pandas as pd
+import numpy as np
+import geopandas as gpd
+
+# Prepare eligible entire-home short-term listings
+commercial_points_df = commercial_valid.dropna(
+    subset=["longitude", "latitude"]
+).copy()
+
+# Convert listings to spatial points
+commercial_points = gpd.GeoDataFrame(
+    commercial_points_df,
+    geometry=gpd.points_from_xy(
+        commercial_points_df["longitude"],
+        commercial_points_df["latitude"]
+    ),
+    crs="EPSG:4326"
+).to_crs("EPSG:27700")
+
+# Spatial join
+commercial_joined = gpd.sjoin(
+    commercial_points,
+    pressure_boroughs[["geometry"]],
+    how="left",
+    predicate="within"
+)
+
+# Count eligible listings by borough
+commercial_counts = (
+    commercial_joined.groupby("index_right")["id"]
+    .nunique()
+)
+
+# Create borough-level commercial intensity
+commercial_boroughs = pressure_boroughs[
+    ["borough_key", "high_intensity_count"]
+].copy()
+
+commercial_boroughs["eligible_count"] = (
+    commercial_boroughs.index
+    .map(commercial_counts)
+    .fillna(0)
+)
+
+commercial_boroughs["commercial_intensity"] = (
+    commercial_boroughs["high_intensity_count"] /
+    commercial_boroughs["eligible_count"].replace(0, np.nan)
+    * 100
+)
+
+# Prepare regulatory pressure
+regulatory_boroughs = boroughs_map[
+    ["name", "over_90_pct"]
+].copy()
+
+regulatory_boroughs["borough_key"] = (
+    normalise_borough_name(regulatory_boroughs["name"])
+)
+
+# Combine three indicators
+borough_metrics = (
+    commercial_boroughs.merge(
+        pressure_map[["borough_key", "spatial_pressure"]],
+        on="borough_key",
+        validate="one_to_one"
+    )
+    .merge(
+        regulatory_boroughs[["borough_key", "over_90_pct"]],
+        on="borough_key",
+        validate="one_to_one"
+    )
+    .rename(columns={
+        "over_90_pct": "regulatory_pressure"
+    })
+)
+
+display(borough_metrics.round(2))
+```
+
+```{python}
+## code04.2
+## Correlation analysis
+
+from scipy.stats import spearmanr
+from itertools import combinations
+
+matrix_df = borough_metrics[
+    [
+        "commercial_intensity",
+        "spatial_pressure",
+        "regulatory_pressure"
+    ]
+].dropna().rename(columns={
+    "commercial_intensity": "Commercial Intensity",
+    "spatial_pressure": "Spatial Pressure",
+    "regulatory_pressure": "Regulatory Pressure"
+})
+
+results = []
+
+for x, y in combinations(matrix_df.columns, 2):
+
+    rho, p = spearmanr(matrix_df[x], matrix_df[y])
+
+    results.append({
+        "Variable 1": x,
+        "Variable 2": y,
+        "Spearman rho": rho,
+        "p-value": p
+    })
+
+correlation_results = pd.DataFrame(results)
+
+display(correlation_results.round(4))
+```
+
+```{python}
+# 图片内容：左下角展示散点，右上角展示统计检验结果，对角线展示变量分布
+#| label: fig-pressure-matrix
+#| fig-cap: "Relationships between commercial intensity, spatial pressure and potential regulatory risk across London boroughs."
+#| echo: false
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.set_style("whitegrid")
+
+# Display correlation coefficient and p-value
+def corr_text(x, y, **kwargs):
+
+    rho, p = spearmanr(x, y)
+
+    ax = plt.gca()
+
+    p_text = "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
+
+    ax.text(
+        0.5, 0.5,
+        f"ρ = {rho:.2f}\n{p_text}",
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=14,
+        color="#153B50",
+        fontweight="bold"
+    )
+
+# Create scatterplot matrix
+g = sns.PairGrid(
+    matrix_df,
+    height=2.6,
+    aspect=1
+)
+
+# Lower triangle: scatter plots
+g.map_lower(
+    sns.scatterplot,
+    color="#268F79",
+    alpha=0.8,
+    s=45
+)
+
+# Diagonal: density distribution
+g.map_diag(
+    sns.kdeplot,
+    color="#268F79",
+    fill=True,
+    alpha=0.5
+)
+
+# Upper triangle: correlation results
+g.map_upper(corr_text)
+
+g.figure.suptitle(
+    "Relationships between Airbnb Pressure Indicators",
+    fontsize=15,
+    y=1.03
+)
+
+# Export PNG
+fig.savefig(
+    "figures/Fig04.1_Relationships_between_varaibles.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
+```
+
+一看到相关性我感觉又要寄了
+
+```{python}
 ## code05
 # 山脊图
 
 # 按房东规模预估入住率，Distribution of Estimated Occupancy by Host Portfolio Size
 # 为了更直观和更美观选择的可视化方案，更容易展示峰值和不同房东间的出租差异
 
+# 利用 Airbnb 数据中已有的预估出租晚数，按照房东管理的房源数量进行分组，再比较不同组的分布
 # x轴：预估入住晚数
 # y轴：Host portfolio size
 # 分组：1、2–4、5–9、10+ listings
 # 参考线：90晚监管风险阈值
+```
+
+```{python}
+## code05.1
+## Data munging
+
+# Count entire-home listings per host
+ridge_portfolio = (
+    commercial_entire.groupby("host_id")["id"]
+    .nunique()
+    .reset_index(name="portfolio_size")
+)
+
+# Attach host portfolio size
+ridge_df = valid_homes.merge(
+    ridge_portfolio,
+    on="host_id",
+    how="left"
+)
+
+# Keep valid estimated occupancy
+ridge_df = ridge_df[
+    ridge_df["estimated_occupancy_l365d"].between(0, 365)
+].copy()
+
+# Classify host portfolio size
+ridge_df["portfolio_group"] = pd.cut(
+    ridge_df["portfolio_size"],
+    bins=[0, 1, 4, 9, np.inf],
+    labels=["1", "2–4", "5–9", "10+"]
+)
+
+# Check group sizes
+display(
+    ridge_df["portfolio_group"].value_counts().sort_index()
+)
+```
+
+```{python}
+#| label: fig-occupancy-ridge
+#| fig-cap: Distribution of estimated annual occupancy by host portfolio size.
+#| echo: false
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+group_order = ["1", "2–4", "5–9", "10+"]
+
+palette = [
+    "#B2DBBF",
+    "#70C1B3",
+    "#268F79",
+    "#153B50"
+]
+
+sns.set_style("white")
+
+# Calculate the percentage exceeding 90 nights
+over_90_rates = (
+    ridge_df.groupby("portfolio_group", observed=True)
+    ["estimated_occupancy_l365d"]
+    .apply(lambda x: (x > 90).mean() * 100)
+)
+
+# Create ridge plot
+g = sns.FacetGrid(
+    ridge_df,
+    row="portfolio_group",
+    hue="portfolio_group",
+    row_order=group_order,
+    hue_order=group_order,
+    palette=palette,
+    height=1.5,
+    aspect=4.2
+)
+
+# Draw density distributions
+g.map(
+    sns.kdeplot,
+    "estimated_occupancy_l365d",
+    fill=True,
+    alpha=0.85,
+    linewidth=1.5,
+    bw_adjust=0.8,
+    clip=(0, 365),
+    cut=0
+)
+
+# Add reference line and labels
+for ax, group in zip(g.axes.flat, group_order):
+
+    ax.set_facecolor("none")
+
+    ax.axvline(
+        90,
+        color="#EE6C4D",
+        linestyle="--",
+        linewidth=1.5
+    )
+
+    # Portfolio size
+    ax.text(
+        -0.03, 0.15,
+        group,
+        transform=ax.transAxes,
+        ha="right",
+        fontsize=12,
+        fontweight="bold"
+    )
+
+    # Percentage exceeding 90 nights
+    ax.text(
+        1.03, 0.15,
+        f"{over_90_rates.get(group, float('nan')):.1f}%",
+        transform=ax.transAxes,
+        ha="left",
+        fontsize=11,
+        color="#153B50",
+        fontweight="bold"
+    )
+
+    ax.set_xlim(0, 365)
+    ax.set_xticks([0, 90, 180, 270, 365])
+
+# Adjust layout
+g.figure.subplots_adjust(
+    hspace=-0.45,
+    left=0.16,
+    right=0.87,
+    top=0.85,
+    bottom=0.12
+)
+
+g.set_titles("")
+g.set(yticks=[], ylabel="")
+g.set_xlabels("Estimated annual occupancy (nights)")
+
+g.despine(left=True)
+
+# Add labels
+g.figure.supylabel(
+    "Host portfolio size",
+    fontsize=11,
+    x=0.03
+)
+
+g.axes.flat[0].text(
+    95, 1.02,
+    "90-night threshold",
+    transform=g.axes.flat[0].get_xaxis_transform(),
+    color="#EE6C4D",
+    fontsize=9
+)
+
+g.axes.flat[0].text(
+    1.03, 1.02,
+    "Over 90",
+    transform=g.axes.flat[0].transAxes,
+    fontsize=9
+)
+
+g.figure.suptitle(
+    "Distribution of Estimated Occupancy by Host Portfolio Size",
+    fontsize=14,
+    y=0.98
+)
+
+# Export PNG
+fig.savefig(
+    "figures/Fig04.2_Estimated_Occupancy.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
+plt.show()
 ```
 
 ### 2. How many professional landlords are there?
@@ -1287,87 +1696,6 @@ Draft answer due Week 8.
 #### Professional Host Concentration
 对比条形图，Host ≥2 + Entire home
 
-```{python}
-## code06 [需要修改]
-# 按照房东筛选，判断是否存在『一人多房』的情况，包括：同一房屋按部分出租 + 不同房屋整套出租
-
-## Data munging
-import pandas as pd
-import plotly.express as px
-
-# 按 host id 筛选数据
-host_counts = (
-    df.groupby("host_id")["id"]
-    .nunique()
-    .reset_index(name="listing_count")
-)
-
-multi_hosts = host_counts[
-    host_counts["listing_count"] > 1
-]
-
-multi_listings = df[
-    df["host_id"].isin(multi_hosts["host_id"])
-].copy()
-
-import pandas as pd
-import plotly.express as px
-
-# 给每个房东分组
-host_counts["host_scale"] = pd.cut(
-    host_counts["listing_count"],
-    bins=[0, 1, 4, 9, float("inf")],
-    labels=["1 listing", "2–4 listings", "5–9 listings", "10+ listings"]
-)
-
-# 用 listing_count 求每组房东掌握的房源总数
-listing_summary = (
-    host_counts.groupby("host_scale", observed=True)["listing_count"]
-    .sum()
-    .reset_index(name="listing_number")
-)
-```
-
-```{python}
-# 统计多房源房东掌握的房源占比 Share of listings controlled by multi-listing hosts
-
-# 一句话概括情况
-multi_listing_share = len(multi_listings) / len(df) * 100
-print(f"Share of listings controlled by multi-listing hosts: {multi_listing_share:.2f}%")
-
-# Data visualization
-fig = px.treemap(
-    listing_summary,
-    path=["host_scale"],
-    values="listing_number",
-    color="host_scale",
-    color_discrete_map={
-        "1 listing": "#7A9DE1",
-        "2–4 listings": "#FFE3EF",
-        "5–9 listings": "#FFB9D5",
-        "10+ listings": "#FF91BE"
-    },
-    title="Distribution of listings by host size"
-)
-
-fig.update_traces(
-    texttemplate="%{label}<br>%{value:,} listings<br>%{percentRoot:.2%}",
-    marker=dict(line=dict(color="white", width=2))
-)
-
-fig.update_layout(
-    width=700,
-    height=700,
-    font=dict(size=13),
-    margin=dict(t=60, l=10, r=10, b=10)
-)
-
-fig.show()
-```
-
-```{python}
-# 在空间中的分布情况
-```
 
 ### 3. How many properties would be affected by the opposition's proposal?
     Building on the definition of professional landlords established in the previous section, this section estimates the number and proportion of potentially affected Airbnb listings and examines their spatial distribution across London boroughs.
@@ -1384,13 +1712,19 @@ fig.show()
 
 base: professional landlord + other factors
 
-
 ```{python}
 #| label: q3-data-preparation
 #| echo: false
 #| include: false
 
-# Reuse Q2 professional host definition (2+ entire homes)
+# Count entire-home listings per host
+host_portfolio = (
+    entire_homes.groupby("host_id")["id"]
+    .nunique()
+    .to_frame(name="entire_listings")
+)
+
+# Reuse Q2 professional host definition (2+ entire homes)----没看见这个数据，导致定义错误
 professional_ids = host_portfolio[
     host_portfolio['entire_listings'] >= 2
 ].index
@@ -1415,7 +1749,7 @@ print(f"Affected share: {affected_pct:.2f}%")
 ```{python}
 #| label: fig-q3-policy-coverage
 #| echo: false
-#| fig-cap: "Potential coverage of the proposed registration policy among entire-home Airbnb listings. Professional hosts manage at least two entire-home listings. Source: Inside Airbnb, 17 September 2026."
+#| fig-cap: 'Potential coverage of the proposed registration policy among entire-home Airbnb listings. Professional hosts manage at least two entire-home listings. Source: Inside Airbnb, 17 September 2026.'
 
 # Create a compact figure
 fig, ax = plt.subplots(figsize=(8, 2.5))
@@ -1485,6 +1819,7 @@ fig.savefig(
 
 plt.show()
 ```
+
 Of the 61,074 entire-home Airbnb listings in London, 32,180 (52.7%) are managed by professional hosts as defined in the previous section. The proposed policy would therefore cover more than half of this market.
 
 #### 3.2 Spatial Distribution of Affected Listings
@@ -1493,7 +1828,7 @@ Of the 61,074 entire-home Airbnb listings in London, 32,180 (52.7%) are managed 
 ```{python}
 #| label: fig-q3-affected-map
 #| echo: false
-#| fig-cap: "Share of entire-home Airbnb listings managed by professional hosts across London boroughs. Professional hosts are defined as accounts managing at least two entire-home listings. Source: Inside Airbnb, 17 September 2026."
+#| fig-cap: 'Share of entire-home Airbnb listings managed by professional hosts across London boroughs. Professional hosts are defined as accounts managing at least two entire-home listings. Source: Inside Airbnb, 17 September 2026.'
 
 import os
 import pandas as pd
@@ -1746,9 +2081,8 @@ display(
     ].sort_values("affected_share", ascending=False).round(2)
 )
 ```
-The map shows higher shares of potentially affected listings in central London, particularly in Westminster, the City of London and Kensington and Chelsea. In contrast, lower shares are found across parts of southern Inner London and northern Outer London, particularly in boroughs such as Lewisham and Waltham Forest.
 
-```{python}
+The map shows higher shares of potentially affected listings in central London, particularly in Westminster, the City of London and Kensington and Chelsea. In contrast, lower shares are found across parts of southern Inner London and northern Outer London, particularly in boroughs such as Lewisham and Waltham Forest.
 
 #### 3.3 Affected Listings by Borough
 潜在受影响房源数量最多的 Borough 排名
@@ -1756,7 +2090,7 @@ The map shows higher shares of potentially affected listings in central London, 
 ```{python}
 #| label: fig-q3-affected-boroughs
 #| echo: false
-#| fig-cap: "Top 10 London boroughs by the number of potentially affected entire-home Airbnb listings. Professional hosts are defined as accounts managing at least two entire-home listings. Source: Inside Airbnb, 17 September 2026."
+#| fig-cap: 'Top 10 London boroughs by the number of potentially affected entire-home Airbnb listings. Professional hosts are defined as accounts managing at least two entire-home listings. Source: Inside Airbnb, 17 September 2026.'
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
@@ -1846,6 +2180,7 @@ fig.savefig(
 
 plt.show()
 ```
+
 Westminster has the largest number of potentially affected listings (6,761), followed by Kensington and Chelsea (3,894) and Camden (2,779). Together, these three boroughs account for 41.7% of all potentially affected listings in London. By contrast, the City of London has the highest affected share in Figure 8 but only 443 affected listings, placing it outside the top ten by absolute count.
 
 ### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
@@ -1855,3 +2190,4 @@ Westminster has the largest number of potentially affected listings (6,761), fol
 
 
 ## References
+
