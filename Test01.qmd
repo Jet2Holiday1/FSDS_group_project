@@ -2522,10 +2522,18 @@ plt.show()
 
 Westminster has the largest number of potentially affected listings (6,761), followed by Kensington and Chelsea (3,894) and Camden (2,779). Together, these three boroughs account for 41.7% of all potentially affected listings in London. By contrast, the City of London has the highest affected share in Figure 8 but only 443 affected listings, placing it outside the top ten by absolute count.
 
+
+
+
 ### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
 
+txt
 
 ### 5. Can the story be reframed as a positive one about social mobility or housing opportunity?
 
+txt
 
 ## References
+
+type here
+
