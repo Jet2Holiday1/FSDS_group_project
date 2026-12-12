@@ -984,12 +984,12 @@ print(f"Percentage: {over_90_pct:.2f}%")
 ```{python}
 ## Data visualization
 # scatter plot 绘制散点图
-import geopandas as gpd
-import matplotlib.pyplot as plt
+
 import geopandas as gpd
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
 from adjustText import adjust_text
+from matplotlib.lines import Line2D
 
 # Convert longitude and latitude to points
 over_90_points = gpd.GeoDataFrame(
@@ -1012,9 +1012,17 @@ under_90_points = gpd.GeoDataFrame(
 boroughs_map = boroughs.to_crs("EPSG:27700").copy()
 symbol_points = boroughs_map.geometry.representative_point()
 
-# Plot London borough boundaries
-fig, ax = plt.subplots(figsize=(10, 8))
+# Create figure
+fig, ax = plt.subplots(figsize=(11, 7))
 
+fig.subplots_adjust(
+    left=0.04,
+    right=0.79,
+    top=0.88,
+    bottom=0.12
+)
+
+# Plot London borough boundaries
 boroughs_map.plot(
     color="#F5F5F5",
     edgecolor="#B0B0B0",
@@ -1022,13 +1030,19 @@ boroughs_map.plot(
     ax=ax
 )
 
+# Plot London outer boundary
+boroughs_map.dissolve().boundary.plot(
+    ax=ax,
+    color="#153B50",
+    linewidth=0.7
+)
+
 # Plot listings under 90 nights
 under_90_points.to_crs("EPSG:27700").plot(
     ax=ax,
     color="#B2DBBF",
     markersize=1,
-    alpha=0.3,
-    label="90 nights or fewer"
+    alpha=0.3
 )
 
 # Plot listings over 90 nights
@@ -1036,17 +1050,22 @@ over_90_points.to_crs("EPSG:27700").plot(
     ax=ax,
     color="#EE6C4D",
     markersize=0.4,
-    alpha=0.7,
-    label="More than 90 nights"
+    alpha=0.7
 )
 
+# Title
 ax.set_title(
-    "Spatial distribution of entire-home Airbnb listings by estimated annual occupancy",
-    fontsize=11
+    "Spatial distribution of entire-home Airbnb listings",
+    fontsize=14,
+    fontweight="bold",
+    color="#153B50",
+    loc="center",
+    pad=15
 )
 
 # Add borough labels
 labels = []
+
 for name, point in zip(boroughs_map["name"], symbol_points):
     label = ax.text(
         point.x,
@@ -1054,17 +1073,97 @@ for name, point in zip(boroughs_map["name"], symbol_points):
         name,
         ha="center",
         va="center",
-        fontsize=6,
-        color="black",
+        fontsize=7,
+        color="#153B50",
         zorder=4,
         path_effects=[
             pe.withStroke(
-                linewidth=1.5,
+                linewidth=1.8,
                 foreground="white"
             )
         ]
     )
     labels.append(label)
+
+# Add legend
+legend_elements = [
+    Line2D(
+        [0], [0],
+        marker="o",
+        linestyle="None",
+        markerfacecolor="#B2DBBF",
+        markeredgecolor="#B2DBBF",
+        markersize=5,
+        alpha=0.5,
+        label="90 nights or fewer"
+    ),
+    Line2D(
+        [0], [0],
+        marker="o",
+        linestyle="None",
+        markerfacecolor="#EE6C4D",
+        markeredgecolor="#EE6C4D",
+        markersize=5,
+        alpha=0.7,
+        label="More than 90 nights"
+    )
+]
+
+ax.legend(
+    handles=legend_elements,
+    loc="center left",
+    bbox_to_anchor=(1.02, 0.5),
+    title="Estimated occupancy",
+    title_fontsize=12,
+    fontsize=10,
+    labelspacing=0.8,
+    frameon=False
+)
+
+# North arrow
+ax.annotate(
+    "N",
+    xy=(0.95, 0.94),
+    xytext=(0.95, 0.84),
+    xycoords="axes fraction",
+    ha="center",
+    va="center",
+    fontsize=12,
+    fontweight="bold",
+    arrowprops=dict(
+        facecolor="#153B50",
+        edgecolor="#153B50",
+        width=2.5,
+        headwidth=9,
+        headlength=12
+    )
+)
+
+# Scale bar (5 km)
+xmin, xmax = ax.get_xlim()
+ymin, ymax = ax.get_ylim()
+
+scale_x = xmin + (xmax - xmin) * 0.06
+scale_y = ymin + (ymax - ymin) * 0.05
+
+ax.plot(
+    [scale_x, scale_x + 5000],
+    [scale_y, scale_y],
+    color="#153B50",
+    linewidth=3,
+    solid_capstyle="butt"
+)
+
+ax.text(
+    scale_x + 2500,
+    scale_y + (ymax - ymin) * 0.015,
+    "5 km",
+    ha="center",
+    fontsize=10,
+    color="#153B50"
+)
+
+ax.set_axis_off()
 
 # Adjust overlapping labels
 adjust_text(
@@ -1075,18 +1174,15 @@ adjust_text(
     expand=(1.2, 1.5)
 )
 
-# Add Legend
-ax.legend(
-    loc="center left",
-    bbox_to_anchor=(1.02, 0.5),
-    title="Estimated occupancy",
-    title_fontsize=9,
-    fontsize=8,
-    markerscale=5,
-    frameon=False
+# Add data source
+fig.text(
+    0.02,
+    0.045,
+    "Source: Inside Airbnb (17 September 2026).",
+    fontsize=9,
+    color="#666666",
+    ha="left"
 )
-
-ax.set_axis_off()
 
 # Export PNG
 fig.savefig(
@@ -1096,7 +1192,6 @@ fig.savefig(
     facecolor="white"
 )
 
-plt.tight_layout()
 plt.show()
 ```
 
@@ -1169,40 +1264,63 @@ print(f"Borough with the highest percentage: {max_borough}")
 
 ```{python}
 ## Data visualization
-# 分级设色 + 比例符号叠加
 # Choropleth and proportional symbol map
-from matplotlib.colors import LinearSegmentedColormap
-import numpy as np
-import matplotlib.patheffects as pe
 
-# Create a sequential green-blue colour map
-cmap = LinearSegmentedColormap.from_list(
-    "green_blue",
-    ["#F0F7F2", "#B2DBBF", "#70C1B3", "#247BA0", "#153B50"]
+import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
+import numpy as np
+import pandas as pd
+from matplotlib.patches import Patch
+
+# Define colour classes
+bins = [0, 10, 15, 20, 25, np.inf]
+
+class_labels = [
+    "0–10",
+    ">10–15",
+    ">15–20",
+    ">20–25",
+    ">25"
+]
+
+class_colors = {
+    "0–10": "#F0F7F2",
+    ">10–15": "#B2DBBF",
+    ">15–20": "#70C1B3",
+    ">20–25": "#247BA0",
+    ">25": "#153B50"
+}
+
+# Classify percentages
+boroughs_map["pct_class"] = pd.cut(
+    boroughs_map["over_90_pct"],
+    bins=bins,
+    labels=class_labels,
+    include_lowest=True
+)
+
+boroughs_map["fill_color"] = (
+    boroughs_map["pct_class"]
+    .map(class_colors)
+    .astype(object)
+    .fillna("#E5E5E5")
 )
 
 # Create figure
-fig, ax = plt.subplots(figsize=(10, 8))
+fig, ax = plt.subplots(figsize=(11, 7))
+
+fig.subplots_adjust(
+    left=0.04,
+    right=0.83,
+    top=0.88,
+    bottom=0.10
+)
 
 # Plot percentage by borough
 boroughs_map.plot(
-    column="over_90_pct",
-    cmap=cmap,
+    color=boroughs_map["fill_color"],
     edgecolor="white",
     linewidth=0.3,
-    vmin=10,
-    vmax=30,
-    legend=True,
-    legend_kwds={
-        "label": "Listings exceeding 90 nights (%)",
-        "orientation": "horizontal",
-        "shrink": 0.65,
-        "pad": 0.02
-    },
-    missing_kwds={
-        "color": "#E5E5E5",
-        "label": "No data"
-    },
     ax=ax
 )
 
@@ -1226,6 +1344,8 @@ ax.scatter(
 )
 
 # Add borough labels below proportional symbols
+labels = []
+
 for name, point, count in zip(
     boroughs_map["name"],
     symbol_points,
@@ -1234,7 +1354,7 @@ for name, point, count in zip(
     # Calculate symbol radius in points
     radius = np.sqrt(count * size_scale) / 2
 
-    ax.annotate(
+    label = ax.annotate(
         name,
         xy=(point.x, point.y),
         xytext=(0, -radius - 3),
@@ -1252,37 +1372,140 @@ for name, point, count in zip(
         ]
     )
 
+    labels.append(label)
+
+# Add choropleth legend
+choropleth_handles = [
+    Patch(
+        facecolor=class_colors[label],
+        edgecolor="#B0B0B0",
+        label=label
+    )
+    for label in class_labels
+]
+
+if boroughs_map["over_90_pct"].isna().any():
+    choropleth_handles.append(
+        Patch(
+            facecolor="#E5E5E5",
+            edgecolor="#B0B0B0",
+            label="No data"
+        )
+    )
+
+legend1 = ax.legend(
+    handles=choropleth_handles,
+    loc="upper left",
+    bbox_to_anchor=(1.005, 0.80),
+    title="Listings exceeding\n90 nights (%)",
+    title_fontsize=10,
+    fontsize=9,
+    labelspacing=0.8,
+    frameon=False
+)
+
+ax.add_artist(legend1)
+
 # Add proportional symbol legend
 legend_counts = [100, 500, 1000]
+bubble_handles = []
 
 for count in legend_counts:
-    ax.scatter(
+    handle = ax.scatter(
         [],
         [],
         s=count * size_scale,
         color="#EE6C4D",
         alpha=0.7,
-        edgecolors="white",
+        edgecolors="#EE6C4D",
+        linewidths=0.5,
         label=f"{count:,}"
     )
+    bubble_handles.append(handle)
 
 ax.legend(
-    loc="center left",
-    bbox_to_anchor=(1.02, 0.5),
+    handles=bubble_handles,
+    loc="upper left",
+    bbox_to_anchor=(1.005, 0.42),
     title="Number of listings\nexceeding 90 nights",
-    title_fontsize=9,
-    fontsize=8,
+    title_fontsize=10,
+    fontsize=9,
     labelspacing=1.8,
     frameon=False
+)
+
+# North arrow
+ax.annotate(
+    "N",
+    xy=(0.95, 0.94),
+    xytext=(0.95, 0.84),
+    xycoords="axes fraction",
+    ha="center",
+    va="center",
+    fontsize=10,
+    fontweight="bold",
+    arrowprops=dict(
+        facecolor="#153B50",
+        edgecolor="#153B50",
+        width=2,
+        headwidth=7
+    )
+)
+
+# Scale bar (5 km)
+xmin, xmax = ax.get_xlim()
+ymin, ymax = ax.get_ylim()
+
+scale_x = xmin + (xmax - xmin) * 0.06
+scale_y = ymin + (ymax - ymin) * 0.05
+
+ax.plot(
+    [scale_x, scale_x + 5000],
+    [scale_y, scale_y],
+    color="#153B50",
+    linewidth=2.5
+)
+
+ax.text(
+    scale_x + 2500,
+    scale_y + (ymax - ymin) * 0.015,
+    "5 km",
+    ha="center",
+    fontsize=8,
+    color="#153B50"
 )
 
 # Add title
 ax.set_title(
     "Potential regulatory risk of Airbnb in London by borough",
-    fontsize=11
+    fontsize=14,
+    fontweight="bold",
+    color="#153B50",
+    loc="center",
+    pad=15
 )
 
 ax.set_axis_off()
+
+# Add data source
+fig.text(
+    0.04,
+    0.050,
+    "Source: Inside Airbnb (17 September 2026).",
+    fontsize=8,
+    color="#666666",
+    ha="left"
+)
+
+# Add formula / definition
+fig.text(
+    0.04,
+    0.026,
+    "Potential regulatory risk = listings over 90 days counts / total listing counts * 100",
+    fontsize=8,
+    color="#666666",
+    ha="left"
+)
 
 # Export PNG
 fig.savefig(
@@ -1292,7 +1515,6 @@ fig.savefig(
     facecolor="white"
 )
 
-plt.tight_layout()
 plt.show()
 ```
 
@@ -1717,6 +1939,7 @@ else:
     listings = pd.read_csv(url, low_memory=False)
     listings.to_csv(file, index=False, compression='gzip')
 ```
+
 ```{python}
 #| label: q2-data-inspection
 #| include: false
@@ -1877,11 +2100,10 @@ It is estimated that about 5161 Airbnb landlord accounts in London can be classi
 
 The distribution of listings also supports this targeted method. As shown in @fig-lorenz, according to the individual ranking, the largest 10% accounts manage 44.04% of all listings and 52.61% of the entire home listings. The Gini coefficients of 0.408 and 0.615 respectively further imply this concentration phenomenon. These findings mean that special attention should be paid to multi-listing operators when formulating regulatory policies for the commercial use of housing.
 
-
 ```{python}
 #| label: fig-lorenz
 #| echo: false
-#| fig-cap: "Concentration of Airbnb listings among host accounts in London. Both curves include all 51,348 host accounts, including those managing no entire home listings. Accounts are ranked separately by listing type. Source: Inside Airbnb, 17 September 2026."
+#| fig-cap: 'Concentration of Airbnb listings among host accounts in London. Both curves include all 51,348 host accounts, including those managing no entire home listings. Accounts are ranked separately by listing type. Source: Inside Airbnb, 17 September 2026.'
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
@@ -1968,7 +2190,6 @@ fig.savefig('figures/Fig05.png',
 plt.show()
 ```
 
-
 ```{python}
 #| label: q2-professional-hosts
 #| include: false
@@ -2037,11 +2258,10 @@ We define potential professional operators as landlord accounts that manage at l
 
 Sensitivity analysis (@fig-professional-hosts) shows that the broad definition (≥2 random type of listings) [@xie2021] covers 56% of entire home listings, while the strict definition (≥5 entire homes, refer to @simcock2023) covers 38%. The baseline contains 53%, achieving a balance between the risks of over broad classification and insufficient regulatory coverage, and providing a reasonable basis for targeted policies.
 
-
 ```{python}
 #| label: fig-professional-hosts
 #| echo: false
-#| fig-cap: "Professional host accounts and their share of entire home listings under three alternative definitions. Broad: at least two listings of any type; Baseline: at least two entire home listings; Strict: at least five entire home listings. Source: Inside Airbnb, London, 17 September 2026."
+#| fig-cap: 'Professional host accounts and their share of entire home listings under three alternative definitions. Broad: at least two listings of any type; Baseline: at least two entire home listings; Strict: at least five entire home listings. Source: Inside Airbnb, London, 17 September 2026.'
 
 colors = ['#70C1B3', '#247BA0', '#F3A712']
 
@@ -2209,7 +2429,6 @@ q3_listings.to_csv(
     index=False
 )
 ```
-
 
 ### 3. How many properties would be affected by the opposition's proposal?
     Building on the definition of professional landlords established in the previous section, this section estimates the number and proportion of potentially affected Airbnb listings and examines their spatial distribution across London boroughs.
@@ -2704,4 +2923,3 @@ Westminster has the largest number of potentially affected listings (6,761), fol
 
 
 ## References
-
