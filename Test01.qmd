@@ -336,7 +336,7 @@ print(
 
 ```{python}
 #| label: fig-commercial-intensity
-#| fig-cap: "High-intensity commercial Airbnb listings in London."
+#| fig-cap: High-intensity commercial Airbnb listings in London.
 ## code01.4
 ## Data Visualisation
 ## Fig.1 Commercial Intensity
@@ -2647,9 +2647,19 @@ Westminster has the largest number of potentially affected listings (6,761), fol
 
 txt---杨老板
 
-### 5. Can the story be reframed as a positive one about social mobility or housing opportunity?
+### 5. From Housing Inequality to Housing Opportunity 狡辩之
 
 key：表示这是一个很好的机会来促进住房政策的转变、促进Airbnb等短租平台的监管
+
+1.Reframe the negative story：从个人住房财富积累转向更广泛的住房机会
+
+2.Housing opportunity：结合 Q1–Q3 讨论长期住房供应与公共住房保护
+
+3.讨论合法短租为普通居民提供额外收入的可能性
+
+4.讨论住房机会如何转化为教育、就业和经济发展机会
+
+5.说明这些积极结果实现所需要的条件与数据局限
 
 ### Conclusion
 
@@ -2658,3 +2668,4 @@ LY
 ## References
 
 type here
+
