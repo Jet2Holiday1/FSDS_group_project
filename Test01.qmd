@@ -990,6 +990,9 @@ Overall spatial distribution
 The study found that about 21% of all entire-home listings were rented out for more than 90 days, suggesting that these properties may potentially violate the relevant regulations. We also found that these properties with potential regulatory risks were largely concentrated in central London areas, such as Westminster, Camden, the City of London, and Hammersmith and Fulham.
 
 ```{python}
+#| label: fig-spatial-pressure
+#| fig-cap: Spatial Distribution of Entire-home Airbnb Listings.
+
 ## Data visualization
 # scatter plot 绘制散点图
 
@@ -1277,6 +1280,10 @@ print(f"Borough with the highest regulatory risk: {max_borough}")
 The figure below also shows that boroughs with relatively high potential regulatory risks were concentrated in central and northern London. Although some boroughs in eastern London, such as Hackney and Tower Hamlets, had relatively large numbers of short-term rental listings with relatively low potential regulatory risks. Boroughs such as Westminster, Camden, the City of London, Harrow and Brent had relatively high proportions of entire-home short-term listings at risk of breaking the regulations. Westminster had the highest proportion, with around 28% of entire-home listings presenting potential regulatory risks.
 
 ```{python}
+#| label: fig-spatial-pressure
+#| fig-cap: Potential Regulatory Risk of Airbnb in London by Borough.
+
+
 ## Data visualization
 # Choropleth and proportional symbol map
 
