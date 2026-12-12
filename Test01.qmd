@@ -937,9 +937,21 @@ print("Spatial pressure results exported successfully.")
 
 #### 1.3 Potential Regulatory Risk 监管风险
 
-The study found that about 21% of all entire-home listings were rented out for more than 90 days, suggesting that these properties may potentially violate the relevant regulations. We also found that these properties with potential regulatory risks were largely concentrated in central London areas, such as Westminster, Camden, the City of London, and Hammersmith and Fulham (Fig.1).
+To assess potential regulatory risks, this study focuses on entire-home Airbnb listings with a minimum stay of fewer than 90 nights. Listings with missing estimated occupancy data were excluded. Listings with an estimated occupancy exceeding 90 nights over the past 365 days were identified as listings presenting potential regulatory risks.
 
-The study also found that the average proportion of properties with potential regulatory risks was approximately 18%. Districts such as Westminster, Camden, the City of London, Harrow and Brent had relatively high proportions of entire-home short-term listings at risk of breaking the regulations (Fig.2). Westminster had the highest proportion, with around 28% of entire-home listings presenting potential regulatory risks.
+The number and proportion of these listings were calculated at both the London and borough levels to explore their overall scale and spatial distribution.
+
+The potential regulatory risk for each borough is calculated as:
+
+$$
+R_i = \frac{N_{i,>90}}{N_{i,\text{valid}}} \times 100\%
+$$
+
+Where:
+
+- $R_i$: Potential regulatory risk in borough $i$.
+- $N_{i,>90}$: Number of listings exceeding 90 nights.
+- $N_{i,\text{valid}}$: Total number of eligible entire-home listings with valid occupancy data in borough $i$.
 
 ```{python}
 ## code03
@@ -976,10 +988,16 @@ over_90_count = len(over_90)
 # 计算比例
 over_90_pct = over_90_count / total_entire * 100
 
-print(f"Entire home listings: {total_entire}")
-print(f"Listings exceeding 90 nights: {over_90_count}")
-print(f"Percentage: {over_90_pct:.2f}%")
+# print(f"Entire home listings: {total_entire}")
+# print(f"Listings exceeding 90 nights: {over_90_count}")
+# print(f"Percentage: {over_90_pct:.2f}%")
 ```
+
+#### Results
+
+Overall spatial distribution
+
+The study found that about 21% of all entire-home listings were rented out for more than 90 days, suggesting that these properties may potentially violate the relevant regulations. We also found that these properties with potential regulatory risks were largely concentrated in central London areas, such as Westminster, Camden, the City of London, and Hammersmith and Fulham.
 
 ```{python}
 ## Data visualization
@@ -1195,6 +1213,10 @@ fig.savefig(
 plt.show()
 ```
 
+Borough-level variation
+
+Let's have a overall look at the borough-level statistic result: 
+
 ```{python}
 ## Data munging
 # Borough-level aggregation 统计各区占比
@@ -1257,10 +1279,12 @@ max_borough = boroughs_map.loc[
     boroughs_map["over_90_pct"].idxmax(), "name"
 ]
 
-print(f"Average percentage across boroughs: {mean_pct:.2f}%")
-print(f"Highest percentage: {max_pct:.2f}%")
-print(f"Borough with the highest percentage: {max_borough}")
+print(f"Average regulatory risk across boroughs: {mean_pct:.2f}%")
+print(f"Highest regulatory risk: {max_pct:.2f}%")
+print(f"Borough with the highest regulatory risk: {max_borough}")
 ```
+
+The figure below also shows that boroughs with relatively high potential regulatory risks were concentrated in central and northern London. Although some boroughs in eastern London, such as Hackney and Tower Hamlets, had relatively large numbers of short-term rental listings with relatively low potential regulatory risks. Boroughs such as Westminster, Camden, the City of London, Harrow and Brent had relatively high proportions of entire-home short-term listings at risk of breaking the regulations. Westminster had the highest proportion, with around 28% of entire-home listings presenting potential regulatory risks.
 
 ```{python}
 ## Data visualization
@@ -1517,6 +1541,12 @@ fig.savefig(
 
 plt.show()
 ```
+
+#### Limitation
+
+The estimated occupancy variable represents the estimated number, so the analysis can only identify potential risks.
+
+Exceeding 90 nights should not be directly equated with a violation of the regulations. Because some listings may also be legally rented out for more than 90 nights. 
 
 ### 2. How many professional landlords are there?
 
