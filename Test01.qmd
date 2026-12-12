@@ -1691,10 +1691,524 @@ plt.show()
 ```
 
 ### 2. How many professional landlords are there?
-Draft answer due Week 8.
 
-#### Professional Host Concentration
-对比条形图，Host ≥2 + Entire home
+```{python}
+#| label: q2-load-data
+#| include: false
+
+# Data Preparation and Inspection
+# Data Preparation
+
+import os
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+ymd = '20260917'
+city = 'London'
+host = 'https://orca.casa.ucl.ac.uk'
+
+url = f'{host}/~jreades/data/{ymd}-{city}-listings.csv.gz'
+file = f'{ymd}-{city}-listings.csv.gz'
+
+if os.path.exists(file):
+    listings = pd.read_csv(file, low_memory=False)
+else:
+    listings = pd.read_csv(url, low_memory=False)
+    listings.to_csv(file, index=False, compression='gzip')
+```
+```{python}
+#| label: q2-data-inspection
+#| include: false
+
+print(listings.shape)
+
+print(listings.columns.to_list())
+
+print(listings[['id', 'host_id', 'room_type']].dtypes)
+
+print(listings[['id', 'host_id', 'room_type']].isna().sum())
+
+print(listings['id'].duplicated().sum())
+
+print(listings['room_type'].value_counts())
+```
+
+```{python}
+#| label: q2-host-portfolio
+#| include: false
+
+# Host Portfolio Scale
+
+all_counts = listings.groupby('host_id')['id'].count()
+
+entire_homes = listings[listings['room_type'] == 'Entire home/apt'].copy()
+
+entire_counts = entire_homes.groupby('host_id')['id'].count()
+
+host_portfolio = pd.DataFrame({'all_listings': all_counts, 'entire_listings': entire_counts})
+
+host_portfolio['entire_listings'] = host_portfolio['entire_listings'].fillna(0).astype(int)
+
+print(host_portfolio.head())
+
+print(host_portfolio.shape)
+
+print(host_portfolio.sum())
+
+print(host_portfolio.describe())
+```
+
+```{python}
+#| label: q2-portfolio-distribution
+#| include: false
+# Portfolio Distribution
+
+bins = [-1, 0, 1, 4, 9, np.inf]
+labels = ['0', '1', '2–4', '5–9', '10+']
+
+def portfolio_distribution(counts):
+    groups = pd.cut(counts, bins=bins, labels=labels)
+
+    summary = pd.DataFrame({
+        'Host accounts': groups.value_counts().sort_index(),
+        'Listings': counts.groupby(groups, observed=False).sum()
+    })
+
+    summary['Host share (%)'] = summary['Host accounts'] / len(counts) * 100
+
+    summary['Listing share (%)'] = summary['Listings'] / counts.sum() * 100
+
+    return summary.round(2)
+
+all_distribution = portfolio_distribution(host_portfolio['all_listings'])
+
+entire_distribution = portfolio_distribution(host_portfolio['entire_listings'])
+
+print('All listings:')
+print(all_distribution)
+
+print('Entire-home listings:')
+print(entire_distribution)
+```
+
+```{python}
+#| label: q2-lorenz-curve
+#| include: false
+
+# Market Concentration
+# Lorenz Curve
+
+def lorenz_curve(counts):
+    sorted_counts = counts.sort_values()
+
+    cumulative_hosts = np.arange(1, len(counts) + 1) / len(counts)
+
+    cumulative_listings = sorted_counts.cumsum() / sorted_counts.sum()
+
+    x = np.insert(cumulative_hosts, 0, 0)
+
+    y = np.insert(cumulative_listings.to_numpy(), 0, 0)
+
+    return x, y
+
+x_all, y_all = lorenz_curve(host_portfolio['all_listings'])
+
+x_entire, y_entire = lorenz_curve(host_portfolio['entire_listings'])
+
+print('All listings:')
+print(x_all[:5])
+print(y_all[:5])
+
+print('Entire-home listings:')
+print(x_entire[:5])
+print(y_entire[:5])
+
+print('Number of points:', len(x_all), len(x_entire))
+
+print('End points:', x_all[-1], y_all[-1], x_entire[-1], y_entire[-1])
+```
+
+```{python}
+#| label: q2-gini-coefficient
+#| include: false
+
+# Gini Coefficient
+
+def gini_coefficient(x, y):
+    area = np.trapezoid(y, x)
+    return 1 - 2 * area
+
+gini_all = gini_coefficient(x_all, y_all)
+
+gini_entire = gini_coefficient(x_entire, y_entire)
+
+print(f'Gini coefficient (all listings): {gini_all:.4f}')
+
+print(f'Gini coefficient (entire-home listings): {gini_entire:.4f}')
+```
+
+```{python}
+#| label: q2-top10-market-share
+#| include: false
+# Top 10% Market Share
+
+def top10_share(counts):
+    sorted_counts = counts.sort_values(ascending=False)
+
+    top_n = int(np.ceil(len(counts) * 0.10))
+
+    top_listings = sorted_counts.head(top_n).sum()
+
+    share = top_listings / counts.sum() * 100
+
+    return top_n, top_listings, share
+
+top_n_all, top_listings_all, top_share_all = top10_share(host_portfolio['all_listings'])
+
+top_n_entire, top_listings_entire, top_share_entire = top10_share(host_portfolio['entire_listings'])
+
+print(f'All listings: {top_n_all:,} hosts manage {top_listings_all:,} listings ({top_share_all:.2f}%).')
+
+print(f'Entire homes: {top_n_entire:,} hosts manage {top_listings_entire:,} listings ({top_share_entire:.2f}%).')
+```
+
+It is estimated that about 5161 Airbnb landlord accounts in London can be classified as potential professional operators. These accounts represent only 10.05% of all landlord accounts, but they manage 52.69% of the entire home. This indicates that targeted regulation can cover a considerable part of London's short-term rental market without requiring all landlords to meet the same requirements.
+
+The distribution of listings also supports this targeted method. As shown in @fig-lorenz, according to the individual ranking, the largest 10% accounts manage 44.04% of all listings and 52.61% of the entire home listings. The Gini coefficients of 0.408 and 0.615 respectively further imply this concentration phenomenon. These findings mean that special attention should be paid to multi-listing operators when formulating regulatory policies for the commercial use of housing.
+
+
+```{python}
+#| label: fig-lorenz
+#| echo: false
+#| fig-cap: "Concentration of Airbnb listings among host accounts in London. Both curves include all 51,348 host accounts, including those managing no entire home listings. Accounts are ranked separately by listing type. Source: Inside Airbnb, 17 September 2026."
+
+plt.rcParams.update({
+    'font.family': 'sans-serif',
+    'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'],
+    'font.size': 11,
+    'figure.facecolor': 'white',
+    'axes.facecolor': 'white',
+    'savefig.facecolor': 'white'
+})
+
+fig, ax = plt.subplots(figsize=(8, 6))
+
+# Perfect equality line
+ax.plot([0, 100], [0, 100],
+        color='#999999', linestyle='--',
+        linewidth=1.5, label='Perfect equality')
+
+# Lorenz curve: all listings
+ax.plot(x_all * 100, y_all * 100,
+        color='#247BA0', linewidth=2.5,
+        label=f'All listings (Gini = {gini_all:.4f})')
+
+# Lorenz curve: entire-home listings
+ax.plot(x_entire * 100, y_entire * 100,
+        color='#EE6C4D', linewidth=2.5,
+        label=f'Entire homes (Gini = {gini_entire:.4f})')
+
+# Top 10% reference
+cutoff = (1 - top_n_all / len(host_portfolio)) * 100
+
+ax.axvspan(cutoff, 100, color='#F3A712', alpha=0.08)
+
+ax.axvline(cutoff, color='#999999',
+           linestyle=':', linewidth=1)
+
+# Top 10% markers
+ax.scatter(cutoff, 100 - top_share_all,
+           color='#247BA0', s=35, zorder=5)
+
+ax.scatter(cutoff, 100 - top_share_entire,
+           color='#EE6C4D', s=35, zorder=5)
+
+# Market share annotations
+ax.text(cutoff - 2, 100 - top_share_all + 3,
+        f'Top 10%: {top_share_all:.2f}%',
+        color='#247BA0', ha='right', fontsize=10)
+
+ax.text(cutoff - 2, 100 - top_share_entire - 5,
+        f'Top 10%: {top_share_entire:.2f}%',
+        color='#EE6C4D', ha='right', fontsize=10)
+
+# Title and axis labels
+ax.set_title('Concentration of Airbnb Listings among Hosts in London',
+             fontsize=14, fontweight='bold', color='#153B50', pad=15)
+
+ax.set_xlabel('Cumulative share of host accounts (%)')
+ax.set_ylabel('Cumulative share of listings (%)')
+
+# Axis settings
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 100)
+
+ax.set_xticks(np.arange(0, 101, 20))
+ax.set_yticks(np.arange(0, 101, 20))
+
+# Grid and legend
+ax.grid(axis='y', color='#DDDDDD', linewidth=0.5)
+ax.set_axisbelow(True)
+
+ax.legend(loc='upper left', frameon=False, fontsize=10)
+
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+
+fig.tight_layout()
+
+# Export figure
+os.makedirs('figures', exist_ok=True)
+
+fig.savefig('figures/Fig05.png',
+            dpi=300, bbox_inches='tight',
+            facecolor='white')
+
+plt.show()
+```
+
+
+```{python}
+#| label: q2-professional-hosts
+#| include: false
+
+# Defining Professional Hosts
+
+broad_hosts = host_portfolio[
+    host_portfolio['all_listings'] >= 2
+].copy()
+
+baseline_hosts = host_portfolio[
+    host_portfolio['entire_listings'] >= 2
+].copy()
+
+strict_hosts = host_portfolio[
+    host_portfolio['entire_listings'] >= 5
+].copy()
+
+print(f'Broad: {len(broad_hosts):,} host accounts')
+
+print(f'Baseline: {len(baseline_hosts):,} host accounts')
+
+print(f'Strict: {len(strict_hosts):,} host accounts')
+```
+
+```{python}
+#| label: q2-professional-host-summary
+#| include: false
+
+# Sensitivity Analysis
+
+total_hosts = len(host_portfolio)
+
+total_entire = host_portfolio['entire_listings'].sum()
+
+def professional_summary(hosts):
+    host_count = len(hosts)
+
+    host_share = host_count / total_hosts * 100
+
+    entire_count = hosts['entire_listings'].sum()
+
+    entire_share = entire_count / total_entire * 100
+
+    return [host_count, host_share, entire_count, entire_share]
+
+professional_stats = pd.DataFrame(
+    [
+        professional_summary(broad_hosts),
+        professional_summary(baseline_hosts),
+        professional_summary(strict_hosts)
+    ],
+    index=['Broad', 'Baseline', 'Strict'],
+    columns=[
+        'Host accounts',
+        'Host share (%)',
+        'Entire-home listings',
+        'Entire-home share (%)'
+    ]
+)
+
+print(professional_stats.round(2))
+```
+
+We define potential professional operators as landlord accounts that manage at least two sets of entire home. This hypothesis draws on a study which believes that having multiple sets of entire home listings is a stronger indicator of commercial rental than real family sharing [@simcock2023]. This threshold also avoids the automatic classification of families with multiple private rooms as professional landlords.
+
+Sensitivity analysis (@fig-professional-hosts) shows that the broad definition (≥2 random type of listings) [@xie2021] covers 56% of entire home listings, while the strict definition (≥5 entire homes, refer to @simcock2023) covers 38%. The baseline contains 53%, achieving a balance between the risks of over broad classification and insufficient regulatory coverage, and providing a reasonable basis for targeted policies.
+
+
+```{python}
+#| label: fig-professional-hosts
+#| echo: false
+#| fig-cap: "Professional host accounts and their share of entire home listings under three alternative definitions. Broad: at least two listings of any type; Baseline: at least two entire home listings; Strict: at least five entire home listings. Source: Inside Airbnb, London, 17 September 2026."
+
+colors = ['#70C1B3', '#247BA0', '#F3A712']
+
+definitions = professional_stats.index
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 8), sharey=True)
+
+# Panel A: Professional host accounts
+
+axes[0].barh(
+    definitions,
+    professional_stats['Host share (%)'],
+    color=colors,
+    height=0.5
+)
+
+axes[0].set_title('(a) Share of host accounts',
+                  fontweight='bold', color='#153B50')
+
+axes[0].set_xlabel('Share of all host accounts (%)')
+
+# Panel B: Entire-home listings managed
+
+axes[1].barh(
+    definitions,
+    professional_stats['Entire-home share (%)'],
+    color=colors,
+    height=0.5
+)
+
+axes[1].set_title('(b) Share of entire-home listings managed',
+                  fontweight='bold', color='#153B50')
+
+axes[1].set_xlabel('Share of all entire-home listings (%)')
+
+# Add data labels
+
+for i in range(len(definitions)):
+
+    host_count = professional_stats['Host accounts'].iloc[i]
+    host_share = professional_stats['Host share (%)'].iloc[i]
+
+    entire_count = professional_stats['Entire-home listings'].iloc[i]
+    entire_share = professional_stats['Entire-home share (%)'].iloc[i]
+
+    axes[0].text(
+        host_share + 2, i,
+        f'{host_count:,.0f} ({host_share:.2f}%)',
+        va='center', fontsize=10
+    )
+
+    axes[1].text(
+        entire_share + 2, i,
+        f'{entire_count:,.0f} ({entire_share:.2f}%)',
+        va='center', fontsize=10
+    )
+
+# Unified axis settings
+
+for ax in axes:
+
+    ax.set_xlim(0, 100)
+    ax.set_xticks(np.arange(0, 101, 20))
+
+    ax.grid(axis='x', color='#DDDDDD', linewidth=0.5)
+    ax.set_axisbelow(True)
+
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+
+axes[0].invert_yaxis()
+
+# Overall title
+
+fig.suptitle(
+    'Professional Hosts under Alternative Definitions',
+    fontsize=16,
+    fontweight='bold',
+    color='#153B50'
+)
+
+fig.tight_layout(rect=[0, 0, 1, 0.94])
+
+# Export figure
+
+os.makedirs('figures', exist_ok=True)
+
+fig.savefig('figures/Fig06.png',
+            dpi=300,
+            bbox_inches='tight',
+            facecolor='white')
+
+plt.show()
+```
+
+However, professional operators may manage rather than own real estate [@bosma2022]. Therefore, the baseline standard should be used as the basis for preliminary registration screening, and property rights and commercial activities should be verified before additional municipal taxes are imposed. This can reduce the risk of unfair classification and help estimate the scope of potential policy impact.
+
+
+## References
+
+::: {#refs}
+:::
+
+```{python}
+#| label: q2-host-classification-export
+#| include: false
+
+# Data Sharing for Q3
+
+host_classification = host_portfolio.copy()
+
+host_classification['Broad'] = host_classification['all_listings'] >= 2
+
+host_classification['Baseline'] = host_classification['entire_listings'] >= 2
+
+host_classification['Strict'] = host_classification['entire_listings'] >= 5
+
+host_classification = host_classification.reset_index()
+
+print(host_classification.head())
+
+print(host_classification.shape)
+
+print(host_classification[['Broad', 'Baseline', 'Strict']].sum())
+```
+
+```{python}
+#| label: q2-q3-data-merge
+#| include: false
+
+q3_listings = entire_homes[
+    ['id', 'host_id', 'room_type', 'neighbourhood_cleansed',
+     'latitude', 'longitude']
+].copy()
+
+q3_listings = q3_listings.merge(
+    host_classification,
+    on='host_id',
+    how='left',
+    validate='many_to_one'
+)
+
+print(q3_listings.head())
+
+print(q3_listings.shape)
+
+print(q3_listings[['Broad', 'Baseline', 'Strict']].isna().sum())
+
+print(q3_listings[['Broad', 'Baseline', 'Strict']].sum())
+```
+
+```{python}
+#| label: q2-data-export
+#| include: false
+
+os.makedirs('data', exist_ok=True)
+
+host_classification.to_csv(
+    'data/Q2_host_classification.csv',
+    index=False
+)
+
+q3_listings.to_csv(
+    'data/Q2_entire_home_listings.csv',
+    index=False
+)
+```
 
 
 ### 3. How many properties would be affected by the opposition's proposal?
