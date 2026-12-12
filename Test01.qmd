@@ -84,16 +84,6 @@ You will need to address the following five questions as part of your briefing, 
 
 ### 1. Is Airbnb 'out of control' in London?
 
-Our findings suggest that Airbnb is partly out of control in London, although the situation varies considerably across the city. To assess whether Airbnb is out of control, we focus on three aspects: the spatial distribution of listings, estimated occupancy beyond the 90-night limit, and the proportion of listings managed by multi-listing hosts.
-
-The borough-level map shows a clear concentration of Airbnb listings in Inner London. Westminster has the highest number of listings, exceeding 10,000, while Camden, Kensington and Chelsea, Tower Hamlets and Hackney also have relatively high numbers. In comparison, Outer London boroughs such as Havering, Bexley, Sutton and Bromley have considerably fewer listings. This suggests that the potential impact of Airbnb on local housing markets may vary across London. However, absolute listing counts alone cannot fully reflect pressure on housing supply, as the total housing stock differs between boroughs.
-
-Of the 61,074 entire-home listings with occupancy estimates, 12,709 (20.81%) are estimated to have been rented for more than 90 nights in the past year. These listings are mainly concentrated in Central and Inner London, while those in Outer London are more dispersed. The results suggest that a considerable number of properties may require further regulatory investigation. However, estimated occupancy is not based on verified booking records, and properties exceeding 90 nights may have the necessary planning permission.
-
-Another concern is that 55.45% of all listing records are associated with hosts managing multiple listings. This suggests that commercial operations may account for a substantial part of London's Airbnb market. If residential properties are used primarily for short-term holiday rentals, fewer properties may be available for long-term residents, potentially increasing pressure on the housing market. Nevertheless, managing multiple listings does not necessarily mean that a host owns several properties or operates as a professional landlord.
-
-Overall, we consider Airbnb to be partly out of control, particularly in terms of potential regulatory non-compliance and commercialisation. However, the available evidence is insufficient to conclude that Airbnb is out of control across the whole of London. These findings highlight the need to identify professional landlords more accurately and understand how many properties would be affected by the opposition's proposed policy before assessing its wider benefits and drawbacks.
-
 
 #### 1.0 Background
 We assess whether Airbnb in London is “out of control” by looking at three aspects: commercial intensity, spatial pressure and potential regulatory risk. Specifically, we examine how many listings meet our high-intensity commercial criteria, how many of these listings there are per 1,000 dwellings in each borough, and what proportion of entire-home listings are estimated to have been rented for more than 90 nights.
@@ -2561,7 +2551,7 @@ txt---杨老板
 
 ### 5. Can the story be reframed as a positive one about social mobility or housing opportunity?
 
-txt---zty
+key：表示这是一个很好的机会来促进住房政策的转变、促进Airbnb等短租平台的监管
 
 ### Conclusion
 
