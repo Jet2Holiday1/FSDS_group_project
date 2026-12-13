@@ -2586,15 +2586,352 @@ Supervision must achieve a balance between residential housing protection and th
 ::: {#refs}
 :::
 
-### 5. From Housing Inequality to Housing Opportunity (~ 250 words)
+### 5. From Professional Landlord Regulation to Wider Housing Opportunities (~ 250 words)
 
-key: From landlords（房东）to residents（居民）
+市长顾问引发的争议引起了人们对住房资源集中和住房公平性的担忧，特别是公共住房被用于短租的问题。除了监管方面的挑战，专业经营者管理的住房资源也可能成为改善住宅住房供应的潜在机会。
 
-#### reframing the story
+```{python}
+# code05.1
+## Data preparation
+# data reuse
 
-近期围绕专业房东的争议提出了一个重要问题：如何更好地利用伦敦现有的住房资源，为当地居民创造更多住房机会？
+#| label: q5-reuse-previous-results
+#| include: false
 
-基于前文讨论的监管方案，我们进一步分析专业 Airbnb 房东经营的房源中，有多少可能回归长期住宅市场，以及这些房源是否集中在住房可负担性压力较大的地区。
+# Reuse Q1-Q4 Classification Results
+
+# Q1: Dwelling stock
+q5_dwelling_stock = dwelling_stock.copy()
+
+# Q2 and Q3: Entire-home listings
+q5_entire_homes = q3_data.copy()
+
+# Q3: Borough-level policy coverage
+q5_boroughs = boroughs_map.copy()
+
+# Q4: Listings covered by the baseline definition
+q5_affected_listings = q4_affected_listings.copy()
+
+# Q4: Policy targeting results
+q5_targeting_summary = q4_targeting_summary.copy()
+
+# Reuse professional listings for Q5
+professional_homes = q5_affected_listings
+```
+
+```{python}
+#| include: false
+# code05.2
+## data checking
+
+# Calculate key indicators
+N_pro = professional_homes["id"].nunique()
+
+N_total = q5_entire_homes["id"].nunique()
+
+pro_share = N_pro / N_total * 100
+
+# Check consistency with Q3
+assert N_pro == affected_n
+assert N_total == total_entire
+
+# Check listing classification
+assert professional_homes["Baseline"].eq(True).all()
+assert professional_homes["affected"].eq(True).all()
+
+# Check duplicate listing IDs
+assert professional_homes["id"].is_unique
+
+# Check borough-level data
+assert len(q5_boroughs) == 33
+assert len(q5_dwelling_stock) == 33
+
+# Summary
+print(f"Total entire-home listings: {N_total:,}")
+print(f"Professional listings: {N_pro:,}")
+print(f"Professional listing share: {pro_share:.2f}%")
+```
+
+#### Potential Housing Opportunities
+
+正如第三部分所识别的，潜在专业经营者管理着32,180条整套房源记录。来自柏林的研究表明，每增加一条商业 Airbnb 房源，约对应0.23–0.37套长期租赁住房的减少[@duso2024]。本研究将这一关系作为外部参考，探索专业经营者管理的房源在不同假设性减少比例下可能产生的住房机会。
+
+The potential increase in long-term rental housing supply is 
+estimated using the following formula:
+
+$$
+H = N_{\mathrm{pro}} \times p \times k
+$$
+
+Where:
+
+- $N_{\mathrm{pro}}$: Number of entire-home listings managed by potential professional landlords, identified in Q2 and Q3.
+- $p$: Assumed proportion of these listings withdrawn from the short-term rental market.
+- $k$: Estimated long-term rental supply effect per commercial Airbnb listing (0.23–0.37), based on @duso2024.
+- $H$: Potential increase in long-term rental housing supply under each scenario.
+
+```{python}
+# code05.3
+## scenario preparation
+## 将情景参数统一放在这里，后面的 KPI 和 Heatmap 共同复用，避免两张图使用不同的参数
+#| include: false
+
+# Define scenario assumptions
+
+p = np.array([0, 0.05, 0.10, 0.15, 0.20])
+
+# External benchmark from Duso et al. (2024)
+k_values = [0.23, 0.30, 0.37]
+
+# Define central illustrative scenario
+central_p = 0.10
+central_k = 0.30
+
+# Calculate potential housing gains
+housing_gain = N_pro * central_p * central_k
+
+# Reuse London's dwelling stock from Q1
+N_dwellings = q5_dwelling_stock["dwelling_stock"].sum()
+
+# Calculate potential gains relative to dwelling stock
+housing_gain_pct = (
+    housing_gain / N_dwellings * 100
+)
+
+# Build scenario table
+scenario_table = pd.DataFrame(
+    {
+        f"{k:.2f}": np.round(
+            N_pro * p * k
+        ).astype(int)
+        for k in k_values
+    },
+    index=[f"{x:.0%}" for x in p]
+)
+
+# Summary
+display(scenario_table)
+
+print(f"Illustrative housing gain: {housing_gain:,.0f}")
+
+print(
+    f"Equivalent share of dwelling stock: "
+    f"{housing_gain_pct:.3f}%"
+)
+```
+
+```{python}
+# code05.4
+## visualization as a heatmap
+#| label: fig-q5-kpi
+#| fig-cap: "Housing resources and potential housing opportunities associated with professional operators."
+#| echo: false
+#| fig-width: 10
+#| fig-height: 2.8
+
+import matplotlib.pyplot as plt
+
+# Define colours
+dark_blue = "#153B50"
+blue = "#247BA0"
+orange = "#EE6C4D"
+light_green = "#B2DBBF"
+
+# Define KPI values and labels
+values = [
+    f"{N_pro:,}",
+    f"{pro_share:.2f}%",
+    f"{housing_gain:,.0f}"
+]
+
+labels = [
+    "Entire-home listings managed\nby professional operators",
+    "Share of all\nentire-home listings",
+    "Potential additional rental homes\nunder a 10% reduction scenario"
+]
+
+colours = [dark_blue, blue, orange]
+
+# Create figure
+fig, axes = plt.subplots(
+    1, 3,
+    figsize=(10, 2.8),
+    dpi=150
+)
+
+fig.patch.set_facecolor("white")
+
+for ax, value, label, colour in zip(
+    axes, values, labels, colours
+):
+
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+
+    # Top coloured line
+    ax.plot(
+        [0.05, 0.95],
+        [0.85, 0.85],
+        color=colour,
+        linewidth=3
+    )
+
+    # KPI value
+    ax.text(
+        0.05, 0.58, value,
+        fontsize=30,
+        fontweight="bold",
+        color=colour,
+        ha="left",
+        va="center"
+    )
+
+    # KPI description
+    ax.text(
+        0.05, 0.34, label,
+        fontsize=10,
+        color=dark_blue,
+        ha="left",
+        va="top",
+        linespacing=1.5
+    )
+
+fig.text(
+    0.03, 0.05,
+    "Illustrative scenario based on a central coefficient of 0.30.",
+    fontsize=9,
+    color="#777777"
+)
+
+plt.tight_layout(rect=[0, 0.12, 1, 1])
+plt.show()
+plt.close(fig)
+```
+
+在假设的作用关系下，如果潜在专业经营者管理的整套短租房源减少10%，则可能对应约740–1,191套额外长期租赁住房。
+
+这说明，改变由相对少数房东账户管理的住房资源的使用方式，可能创造额外的住宅住房机会。
+
+然而，这些估计建立在将柏林研究发现的关系反向应用于伦敦的假设之上，因此应被理解为探索性情景，而不是对伦敦政策效果的预测。
+
+```{python}
+# code05.5
+## data pre
+#| label: fig-q5-sensitivity
+#| fig-cap: "Potential gains in long-term housing supply under different scenarios."
+#| echo: false
+
+import seaborn as sns
+from matplotlib.colors import LinearSegmentedColormap
+
+# Custom colour palette
+custom_cmap = LinearSegmentedColormap.from_list(
+    "q5_palette",
+    [
+        "#F8FBF9",
+        "#B2DBBF",
+        "#70C1B3",
+        "#247BA0",
+        "#153B50"
+    ]
+)
+
+# Create figure
+fig, ax = plt.subplots(
+    figsize=(7.2, 4.6),
+    dpi=150
+)
+
+# Plot sensitivity analysis
+sns.heatmap(
+    scenario_table,
+    annot=True,
+    fmt=",d",
+    cmap=custom_cmap,
+    linewidths=1.2,
+    linecolor="white",
+    cbar_kws={
+        "label": "Potential additional homes"
+    },
+    annot_kws={"size": 10},
+    ax=ax
+)
+
+# Labels and title
+ax.set_title(
+    "Potential gains in long-term housing supply",
+    fontsize=14,
+    fontweight="bold",
+    color="#153B50",
+    pad=12
+)
+
+ax.set_xlabel(
+    "Housing supply coefficient (k)",
+    fontsize=11,
+    color="#153B50"
+)
+
+ax.set_ylabel(
+    "Reduction in professional listings",
+    fontsize=11,
+    color="#153B50"
+)
+
+# Tick styling
+ax.tick_params(
+    axis="both",
+    length=0,
+    labelsize=10,
+    colors="#153B50"
+)
+
+plt.yticks(rotation=0)
+plt.xticks(rotation=0)
+
+# Remove outer spines
+for spine in ax.spines.values():
+    spine.set_visible(False)
+
+# Add source and limitations
+fig.text(
+    0.04, 0.04,
+    "Source: Inside Airbnb (2026); Duso et al. (2024).",
+    fontsize=8,
+    color="#777777"
+)
+
+fig.text(
+    0.04, 0.015,
+    "Note: Illustrative scenarios rather than predictions.",
+    fontsize=8,
+    color="#777777"
+)
+
+plt.tight_layout(rect=[0, 0.09, 1, 1])
+
+plt.show()
+plt.close(fig)
+```
+
+如图所示，假设专业经营者管理的房源减少10%，则可能对应约740–1,191套额外长期租赁住房。虽然这仅相当于伦敦现有住房存量的一小部分，但它展示了通过改变现有住房资源的使用方式，改善住宅住房供应的潜力。
+
+然而，这些估计假设柏林研究发现的关系可以反向应用于伦敦。因此，应将其理解为探索性情景，而非对实际政策效果的预测。
+
+As shown in @fig-q5-sensitivity, a hypothetical 10% reduction in professional listings could correspond to approximately 740–1,191 additional long-term rental units. Although this represents only a small proportion of London's existing dwelling stock, it illustrates the potential for improving residential housing supply through changes in the use of existing housing resources.
+
+However, these estimates assume that the relationship identified in Berlin can be reversed and transferred to London. They should therefore be interpreted as illustrative scenarios rather than predictions.英文部分待修改
+
+#### Supporting Social Mobility
+
+The wider benefits of professional landlord regulation depend not only on additional housing supply but also on its affordability and accessibility. Improved access to stable housing could reduce barriers to education, employment and wider social opportunities [@smc2021].
+
+Alongside protecting public housing and legitimate home-sharing activities, better use of housing resources managed by professional operators could contribute to wider housing opportunities. However, these benefits depend on landlords' responses and who ultimately gains access to the additional housing.
+
+专业房东监管更广泛的效益不仅取决于额外住房供应，还取决于这些住房的可负担性和可获取性。改善居民获得稳定住房的机会，可能有助于减少教育、就业及更广泛社会发展机会的障碍。
+
+在保护公共住房和合法住房共享活动的同时，改善专业经营者管理的住房资源的使用方式，可能有助于创造更广泛的住房机会。然而，这些效益取决于房东对政策的响应，以及最终获得新增住房的群体。
 
 ### Conclusion
 
@@ -2604,4 +2941,3 @@ LY
 
 ::: {#refs}
 :::
-
