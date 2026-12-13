@@ -2294,6 +2294,7 @@ boroughs_map["affected_share"] = (
     * 100
 )
 ```
+
 ```{python}
 #| label: fig-q3-affected-map
 #| echo: false
@@ -2593,12 +2594,13 @@ Supervision must achieve a balance between residential housing protection and th
 市长顾问引发的争议引起了人们对住房资源集中和住房公平性的担忧，特别是公共住房被用于短租的问题。除了监管方面的挑战，专业经营者管理的住房资源也可能成为改善住宅住房供应的潜在机会。
 
 ```{python}
+#| label: q5-reuse-previous-results
+#| include: false
+
 # code05.1
 ## Data preparation
 # data reuse
 
-#| label: q5-reuse-previous-results
-#| include: false
 
 # Reuse Q1-Q4 Classification Results
 
@@ -2673,10 +2675,11 @@ Where:
 - $H$: Potential increase in long-term rental housing supply under each scenario.
 
 ```{python}
+#| include: false
+
 # code05.3
 ## scenario preparation
 ## 将情景参数统一放在这里，后面的 KPI 和 Heatmap 共同复用，避免两张图使用不同的参数
-#| include: false
 
 # Define scenario assumptions
 
@@ -2723,13 +2726,16 @@ print(
 ```
 
 ```{python}
+#| label: fig-q5-kpi
+#| fig-cap: Housing resources and potential housing opportunities associated with professional operators.
+#| echo: false
+#| out-width: 100%
+#| fig-align: center
+#| fig-height: 2.8
+#| fig-width: 10
+
 # code05.4
 ## visualization as a heatmap
-#| label: fig-q5-kpi
-#| fig-cap: "Housing resources and potential housing opportunities associated with professional operators."
-#| echo: false
-#| fig-width: 10
-#| fig-height: 2.8
 
 import matplotlib.pyplot as plt
 
@@ -2758,7 +2764,7 @@ colours = [dark_blue, blue, orange]
 fig, axes = plt.subplots(
     1, 3,
     figsize=(10, 2.8),
-    dpi=150
+    dpi=300
 )
 
 fig.patch.set_facecolor("white")
@@ -2806,6 +2812,16 @@ fig.text(
     color="#777777"
 )
 
+# Save figure
+Path("figures").mkdir(exist_ok=True)
+
+fig.savefig(
+    "figures/Fig10.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
 plt.tight_layout(rect=[0, 0.12, 1, 1])
 plt.show()
 plt.close(fig)
@@ -2818,11 +2834,14 @@ plt.close(fig)
 然而，这些估计建立在将柏林研究发现的关系反向应用于伦敦的假设之上，因此应被理解为探索性情景，而不是对伦敦政策效果的预测。
 
 ```{python}
+#| label: fig-q5-sensitivity
+#| fig-cap: Potential gains in long-term housing supply under different scenarios.
+#| echo: false
+#| out-width: 100%
+#| fig-align: center
+
 # code05.5
 ## data pre
-#| label: fig-q5-sensitivity
-#| fig-cap: "Potential gains in long-term housing supply under different scenarios."
-#| echo: false
 
 import seaborn as sns
 from matplotlib.colors import LinearSegmentedColormap
@@ -2842,7 +2861,7 @@ custom_cmap = LinearSegmentedColormap.from_list(
 # Create figure
 fig, ax = plt.subplots(
     figsize=(7.2, 4.6),
-    dpi=150
+    dpi=300
 )
 
 # Plot sensitivity analysis
@@ -2913,6 +2932,16 @@ fig.text(
 
 plt.tight_layout(rect=[0, 0.09, 1, 1])
 
+# Save figure
+Path("figures").mkdir(exist_ok=True)
+
+fig.savefig(
+    "figures/Fig11.png",
+    dpi=300,
+    bbox_inches="tight",
+    facecolor="white"
+)
+
 plt.show()
 plt.close(fig)
 ```
@@ -2920,6 +2949,10 @@ plt.close(fig)
 如图所示，假设专业经营者管理的房源减少10%，则可能对应约740–1,191套额外长期租赁住房。虽然这仅相当于伦敦现有住房存量的一小部分，但它展示了通过改变现有住房资源的使用方式，改善住宅住房供应的潜力。
 
 然而，这些估计假设柏林研究发现的关系可以反向应用于伦敦。因此，应将其理解为探索性情景，而非对实际政策效果的预测。
+
+As shown in the figure, assuming that the housing resources managed by professional operators are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental housing. Although this is only a small part of London's existing housing stock, it demonstrates the potential to improve the supply of residential housing by changing the way existing housing resources are used.
+
+However, these estimates assume that the relationship found in the Berlin study can be reversely applied to London. Therefore, it should be understood as an exploratory scenario, rather than a prediction of the actual policy effect.
 
 As shown in @fig-q5-sensitivity, a hypothetical 10% reduction in professional listings could correspond to approximately 740–1,191 additional long-term rental units. Although this represents only a small proportion of London's existing dwelling stock, it illustrates the potential for improving residential housing supply through changes in the use of existing housing resources.
 
