@@ -2500,13 +2500,13 @@ This contrast suggests that the proposed policy would have an uneven spatial imp
 #| include: false
 
 # Reuse Q1-Q3 Classification Results
-
 q4_high_intensity = high_intensity.copy()
 
 q4_over_90 = over_90.copy()
 
-q4_affected_listings = affected_listings.copy()
+q4_affected_listings = q3_data[q3_data["affected"] == True].copy()
 ```
+
 ```{python}
 #| label: q4-covered-listings
 #| include: false
