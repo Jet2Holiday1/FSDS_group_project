@@ -1636,7 +1636,7 @@ The estimated occupancy variable represents the estimated number, so the analysi
 
 Exceeding 90 nights should not be directly equated with a violation of the regulations. Because some listings may also be legally rented out for more than 90 nights. 
 
-### 2. How many professional landlords are there?
+### 2. Professional Landlords and Market Concentration
 
 ```{python}
 #| label: q2-load-data
@@ -2493,9 +2493,96 @@ This contrast suggests that the proposed policy would have an uneven spatial imp
 
 
 
-### 4. What are the likely pros and cons of the opposition's proposal (for the Mayor, for residents, and for the city)?
+### 4. Policy Evaluation and Trade-offs 
 
-txt---杨老板
+```{python}
+#| label: q4-reuse-previous-results
+#| include: false
+
+# Reuse Q1-Q3 Classification Results
+
+q4_high_intensity = high_intensity.copy()
+
+q4_over_90 = over_90.copy()
+
+q4_affected_listings = affected_listings.copy()
+```
+```{python}
+#| label: q4-covered-listings
+#| include: false
+
+# Identify Unique Listing IDs
+
+q4_affected_ids = q4_affected_listings['id'].unique()
+
+# High-intensity Listings Covered by the Proposal
+
+q4_covered_high = q4_high_intensity[
+    q4_high_intensity['id'].isin(q4_affected_ids)
+]['id'].nunique()
+
+# Regulatory-risk Listings Covered by the Proposal
+
+q4_covered_risk = q4_over_90[
+    q4_over_90['id'].isin(q4_affected_ids)
+]['id'].nunique()
+```
+
+```{python}
+#| label: q4-coverage-rates
+#| include: false
+
+# Calculate Total Listings
+
+q4_total_high = q4_high_intensity['id'].nunique()
+
+q4_total_risk = q4_over_90['id'].nunique()
+
+# Calculate Coverage Rates
+
+q4_high_coverage = q4_covered_high / q4_total_high * 100
+
+q4_risk_coverage = q4_covered_risk / q4_total_risk * 100
+
+# Identify Listings Outside the Baseline Definition
+
+q4_missed_high = q4_total_high - q4_covered_high
+
+q4_missed_risk = q4_total_risk - q4_covered_risk
+```
+
+```{python}
+#| label: q4-targeting-summary
+#| include: false
+
+# Summarise Policy Targeting Results
+
+q4_targeting_summary = pd.DataFrame({
+    'Total listings': [q4_total_high, q4_total_risk],
+    'Covered listings': [q4_covered_high, q4_covered_risk],
+    'Outside baseline': [q4_missed_high, q4_missed_risk],
+    'Coverage (%)': [q4_high_coverage, q4_risk_coverage]
+}, index=['High-intensity listings', 'Potential regulatory risk'])
+
+print(q4_targeting_summary.round(2))
+```
+
+The Mayor should adopt a compulsory registration system but should improve the tax proposal of the opposition, considering Council Tax and Business Rates. Combined with spatial targeted law enforcement measures, it is expected to enhance public confidence, improve housing opportunities, and reduce the adverse impact on legal short-term rental operations and the tourism economy.
+
+#### Mayor: Political Credibility 
+
+Mayor can enhance their public credibility by supporting targeted registration. Supervision of about 10% of landlord accounts can cover about 69% of high-intensity commercialized listings and housing resources with potential regulatory risk. However, the scale of portfolio should be supplemented through rental intensity to address the regulatory gap. Only raising the Council Tax may ignore the commercial short-term leases subject to Business Rates [@govukBusinessRates]. Therefore, the Mayor should coordinate with all districts to verify the tax status and formulate measures to deal with both tax systems at the same time. The Mayor should also launch an independent investigation into the consultants' alleged abuse of social housing and publicly commit to protecting public housing to reflect political accountability, not just respond to opposition pressure.
+
+#### Residents: Housing Access and Fairness
+
+In London, the increase in the density of non-compliant Airbnb listings is related to higher residential rents [@shabrina2022]. If commercial short-term leases return to the residential market, the proposal may benefit long-term tenants. Besides, operators face higher tax costs, which may be passed on to short-term tenants. And inaccurate classification may damage the legal family sharing income. Therefore, the Mayor should prioritise ensuring the supply and affordability of housing, while protecting real family sharing through verification and registration.
+
+#### City: Spatial Equity and Urban Economy 
+
+Supervision must achieve a balance between residential housing protection and the economic benefits of tourism accommodation [@bivens2019]. The proposal may improve the allocation of housing for residential purposes, but it may also reduce the supply of tourist accommodation. Cities with greater housing pressure may benefit more from regulation, while districts that rely on tourism may face greater economic costs. Our spatial analysis illustrates that there are differences in housing pressure and commercial leasing concentration, so law enforcement should give priority to the districts where commercial short-term leasing causes the greatest potential pressure on residential housing.
+
+::: {#refs}
+:::
 
 ### 5. From Housing Inequality to Housing Opportunity 狡辩之
 
