@@ -51,6 +51,32 @@ jupyter:
 
 ```{=html}
 <style>
+
+/* HTML figure display settings */
+@media screen {
+
+    .cell-output-display img,
+    .quarto-figure img,
+    img.figure-img {
+        max-width: 85% !important;
+        height: auto !important;
+        display: block;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    figcaption,
+    .quarto-float-caption,
+    .figure-caption {
+        max-width: 85%;
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+        font-size: 0.9em;
+    }
+}
+
+/* PDF print settings */
 @media print {
 
     /* A4 page settings */
@@ -1850,10 +1876,11 @@ It is estimated that about 5161 Airbnb landlord accounts in London can be classi
 
 The distribution of listings also supports this targeted method. As shown in @fig-lorenz, according to the individual ranking, the largest 10% accounts manage 44.04% of all listings and 52.61% of the entire home listings. The Gini coefficients of 0.408 and 0.615 respectively further imply this concentration phenomenon. These findings mean that special attention should be paid to multi-listing operators when formulating regulatory policies for the commercial use of housing.
 
+
 ```{python}
 #| label: fig-lorenz
 #| echo: false
-#| fig-cap: 'Concentration of Airbnb listings among host accounts in London. Both curves include all 51,348 host accounts, including those managing no entire home listings. Accounts are ranked separately by listing type. Source: Inside Airbnb, 17 September 2026.'
+#| fig-cap: "Concentration of Airbnb listings among host accounts in London."
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
@@ -1928,7 +1955,31 @@ ax.legend(loc='upper left', frameon=False, fontsize=10)
 ax.spines['top'].set_visible(False)
 ax.spines['right'].set_visible(False)
 
-fig.tight_layout()
+# Data source
+fig.text(
+    0.02, 0.065,
+    "Source: Inside Airbnb, London, 17 September 2026.",
+    ha="left",
+    va="bottom",
+    fontsize=8,
+    color="#666666"
+)
+
+# Methodological notes
+fig.text(
+    0.02, 0.018,
+    f"Note: Both curves include all {len(host_portfolio):,} host accounts, "
+    "including those with no entire-home listings.\n"
+    "Accounts are ranked separately by listing type.",
+    ha="left",
+    va="bottom",
+    fontsize=7.5,
+    color="#666666",
+    linespacing=1.3
+)
+
+# Reserve space for source and notes
+fig.tight_layout(rect=[0, 0.12, 1, 1])
 
 # Export figure
 os.makedirs('figures', exist_ok=True)
@@ -2008,10 +2059,11 @@ We define potential professional operators as landlord accounts that manage at l
 
 Sensitivity analysis (@fig-professional-hosts) shows that the broad definition (≥2 random type of listings) [@xie2021] covers 56% of entire home listings, while the strict definition (≥5 entire homes, refer to @simcock2023) covers 38%. The baseline contains 53%, achieving a balance between the risks of over broad classification and insufficient regulatory coverage, and providing a reasonable basis for targeted policies.
 
+
 ```{python}
 #| label: fig-professional-hosts
 #| echo: false
-#| fig-cap: 'Professional host accounts and their share of entire home listings under three alternative definitions. Broad: at least two listings of any type; Baseline: at least two entire home listings; Strict: at least five entire home listings. Source: Inside Airbnb, London, 17 September 2026.'
+#| fig-cap: "Professional host accounts and their share of entire-home listings under three alternative definitions."
 
 colors = ['#70C1B3', '#247BA0', '#F3A712']
 
@@ -2093,7 +2145,34 @@ fig.suptitle(
     color='#153B50'
 )
 
-fig.tight_layout(rect=[0, 0, 1, 0.94])
+# Data source
+
+fig.text(
+    0.02, 0.065,
+    "Source: Inside Airbnb, London, 17 September 2026.",
+    ha="left",
+    va="bottom",
+    fontsize=8,
+    color="#666666"
+)
+
+# Definitions
+
+fig.text(
+    0.02, 0.018,
+    "Definitions: Broad - at least two listings of any type; "
+    "Baseline - at least two entire-home listings.\n"
+    "Strict - at least five entire-home listings.",
+    ha="left",
+    va="bottom",
+    fontsize=7.5,
+    color="#666666",
+    linespacing=1.3
+)
+
+# Reserve space for source and definitions
+
+fig.tight_layout(rect=[0, 0.12, 1, 0.94])
 
 # Export figure
 
@@ -2210,9 +2289,9 @@ print(f"Affected share: {affected_pct:.2f}%")
 ```{python}
 #| label: fig-q3-policy-coverage
 #| echo: false
-#| fig-cap: 'Potential policy coverage of entire-home listings. Source: Inside Airbnb (2026).'
+#| fig-cap: "Potential policy coverage of entire-home listings."
 
-fig, ax = plt.subplots(figsize=(8, 2.5))
+fig, ax = plt.subplots(figsize=(8, 2.8))
 
 # Main statistic
 ax.text(0, 0.78, f"{affected_pct:.1f}%",
@@ -2238,7 +2317,29 @@ ax.set_xlim(0, 100)
 ax.set_ylim(0, 1)
 ax.axis("off")
 
-plt.tight_layout()
+# Data source
+fig.text(
+    0.02, 0.025,
+    "Source: Inside Airbnb, London, 17 September 2026.",
+    ha="left",
+    va="bottom",
+    fontsize=8,
+    color="#666666"
+)
+
+# Reserve space for source
+fig.tight_layout(rect=[0, 0.12, 1, 1])
+
+# Export figure
+os.makedirs('figures', exist_ok=True)
+
+fig.savefig(
+    'figures/Fig07.png',
+    dpi=300,
+    bbox_inches='tight',
+    facecolor='white'
+)
+
 plt.show()
 ```
 
@@ -2313,10 +2414,11 @@ boroughs_map["affected_share"] = (
 )
 ```
 
+
 ```{python}
 #| label: fig-q3-affected-map
 #| echo: false
-#| fig-cap: 'Share of potentially affected entire-home listings by borough (%). Source: Inside Airbnb (2026).'
+#| fig-cap: "Share of potentially affected entire-home listings by borough (%)."
 
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib import patheffects as pe
@@ -2381,7 +2483,19 @@ ax.set_title(
 )
 
 ax.set_axis_off()
-fig.tight_layout()
+
+# Data source
+fig.text(
+    0.02, 0.02,
+    "Source: Inside Airbnb, London, 17 September 2026.",
+    ha="left",
+    va="bottom",
+    fontsize=8,
+    color="#666666"
+)
+
+# Reserve space for source
+fig.tight_layout(rect=[0, 0.06, 1, 1])
 
 # Adjust overlapping labels
 adjust_text(
@@ -2415,7 +2529,7 @@ As shown in @fig-q3-affected-map, higher proportions of potentially affected lis
 ```{python}
 #| label: fig-q3-affected-boroughs
 #| echo: false
-#| fig-cap: 'Top 10 boroughs by potentially affected entire-home listings. Source: Inside Airbnb (2026).'
+#| fig-cap: "Top 10 boroughs by potentially affected entire-home listings."
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
@@ -2491,10 +2605,21 @@ ax.tick_params(axis="y", length=0)
 for spine in ax.spines.values():
     spine.set_visible(False)
 
+# Data source
+fig.text(
+    0.02, 0.02,
+    "Source: Inside Airbnb, London, 17 September 2026.",
+    ha="left",
+    va="bottom",
+    fontsize=8,
+    color="#666666"
+)
+
+# Reserve space for source
+fig.tight_layout(rect=[0, 0.08, 1, 1])
+
 # Save figure
 Path("figures").mkdir(exist_ok=True)
-
-fig.tight_layout()
 
 fig.savefig(
     "figures/Fig09.png",
