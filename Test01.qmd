@@ -2935,7 +2935,13 @@ Alongside protecting public housing and legitimate home-sharing activities, bett
 
 ### Conclusion
 
-LY
+London's Airbnb market exhibits clear signs of commercialisation and potential regulatory risks, but the evidence is insufficient to support the opposition's claim that it is 'out of control'. High-intensity commercial listings are particularly concentrated in central London relative to local housing stock. Under the baseline definition, 5,161 potential professional host accounts (10.05% of all host accounts) manage 52.69% of entire-home listings, suggesting substantial scope for targeted regulation.
+
+We recommend that the Mayor adopt a compulsory registration system and revise the tax proposal to account for both Council Tax and Business Rates. Enforcement should reflect portfolio size, rental intensity and local housing pressure while protecting public housing, legitimate home-sharing and the tourism economy. Regulating commercial short-term rentals could release some housing into the long-term rental market. Although the estimated gains are modest, such regulation could complement wider efforts to improve housing opportunities and support social mobility.
+
+Our analysis provides a quantitative basis for policymaking in an information-poor environment, but its findings depend on operational definitions and assumptions. Across alternative definitions of professional hosts, potential policy coverage varies from 37.83% to 56.41% of entire-home listings, showing that classification choices affect regulatory coverage and may have implications for fairness. Host accounts do not necessarily correspond to property owners, while availability and estimated occupancy cannot establish commercial status or non-compliance. Borough-level analysis may mask variation between neighbourhoods. Furthermore, the housing supply scenarios assume that the relationship identified in Berlin can be reversed and transferred to London; they are illustrative rather than predictive.
+
+The findings are therefore best used to guide regulatory screening and prioritise enforcement, rather than establish violations or predict policy outcomes. Future research should validate classifications against registration, ownership and actual booking data, and evaluate changes in housing supply, rents and housing access across social groups over time.
 
 ## References
 
