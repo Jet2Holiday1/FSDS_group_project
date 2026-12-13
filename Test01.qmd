@@ -1341,7 +1341,7 @@ boroughs_map["over_90_pct"] = (
 
 :::: {.callout-note}
 
-## Borough-level regulatory risk: Key findings
+## Let's have a look at the Key Findings of Borough-level regulatory risk: 
 
 ::: {style="display: flex; flex-direction: column; justify-content: center; min-height: 120px; text-align: left;"}
 
@@ -1365,7 +1365,6 @@ print(f"Borough with the highest regulatory risk: {max_borough}")
 ```
 
 :::
-
 ::::
 
 Besides, the figure below also shows that boroughs with relatively high potential regulatory risks were concentrated in central and northern London. Although some boroughs in eastern London, such as Hackney and Tower Hamlets, had relatively large numbers of short-term rental listings with relatively low potential regulatory risks. Boroughs such as Westminster, Camden, the City of London, Harrow and Brent had relatively high proportions of entire-home short-term listings at risk of breaking the regulations. Westminster had the highest proportion, with around 28% of entire-home listings presenting potential regulatory risks.
@@ -1630,11 +1629,20 @@ fig.savefig(
 plt.show()
 ```
 
-#### Limitation
+::: {.callout-important}
+### Limitation
 
 The estimated occupancy variable represents the estimated number, so the analysis can only identify potential risks.
 
 Exceeding 90 nights should not be directly equated with a violation of the regulations. Because some listings may also be legally rented out for more than 90 nights. 
+
+:::
+
+#### 1.4 Think about: How much of the problem in London's Airbnb market is linked to professional landlords?
+
+While the analysis identifies commercial intensity, spatial pressure and potential regulatory risks in London's Airbnb market, it remains unclear to what extent these issues are associated with professional landlords. 
+
+The following sections examine the scale of professional Airbnb operations and whether the proposed regulation effectively targets the identified issues.
 
 ### 2. Professional Landlords and Market Concentration
 
@@ -2154,7 +2162,6 @@ q3_listings.to_csv(
 )
 ```
 
-
 ### 3. How many properties would be affected by the opposition's proposal?
 
 Using the baseline definition of professional hosts established in the previous section (hosts managing at least two entire-home listings), this section estimates the number and proportion of potentially affected Airbnb listings and examines their spatial distribution across London boroughs.
@@ -2181,12 +2188,9 @@ affected_pct = affected_n / total_entire * 100
 print(f"Total entire homes: {total_entire:,}")
 print(f"Affected listings: {affected_n:,}")
 print(f"Affected share: {affected_pct:.2f}%")
-
 ```
 
-
 ```{python}
-
 #| label: fig-q3-policy-coverage
 #| echo: false
 #| fig-cap: 'Potential policy coverage of entire-home listings. Source: Inside Airbnb (2026).'
@@ -2219,7 +2223,6 @@ ax.axis("off")
 
 plt.tight_layout()
 plt.show()
-
 ```
 
 As shown in @fig-q3-policy-coverage, 32,180 (52.7%) of London's 61,074 entire-home Airbnb listings are managed by professional hosts under the baseline definition.
@@ -2227,7 +2230,6 @@ As shown in @fig-q3-policy-coverage, 32,180 (52.7%) of London's 61,074 entire-ho
 #### 3.2 Spatial Distribution of Affected Listings
 
 ```{python}
-
 #| label: q3-spatial-preparation
 #| include: false
 
@@ -2584,19 +2586,15 @@ Supervision must achieve a balance between residential housing protection and th
 ::: {#refs}
 :::
 
-### 5. From Housing Inequality to Housing Opportunity 狡辩之
+### 5. From Housing Inequality to Housing Opportunity (~ 250 words)
 
-key：表示这是一个很好的机会来促进住房政策的转变、促进Airbnb等短租平台的监管
+key: From landlords（房东）to residents（居民）
 
-1.Reframe the negative story：从个人住房财富积累转向更广泛的住房机会
+#### reframing the story
 
-2.Housing opportunity：结合 Q1–Q3 讨论长期住房供应与公共住房保护
+近期围绕专业房东的争议提出了一个重要问题：如何更好地利用伦敦现有的住房资源，为当地居民创造更多住房机会？
 
-3.讨论合法短租为普通居民提供额外收入的可能性
-
-4.讨论住房机会如何转化为教育、就业和经济发展机会
-
-5.说明这些积极结果实现所需要的条件与数据局限
+基于前文讨论的监管方案，我们进一步分析专业 Airbnb 房东经营的房源中，有多少可能回归长期住宅市场，以及这些房源是否集中在住房可负担性压力较大的地区。
 
 ### Conclusion
 
@@ -2604,5 +2602,6 @@ LY
 
 ## References
 
-type here
+::: {#refs}
+:::
 
