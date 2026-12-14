@@ -161,7 +161,9 @@ Student Numbers:
 
 ## Priorities for Feedback
 
-Are there any areas on which you would appreciate more detailed feedback if we're able to offer it?
+We want to know whether the report flows naturally from one section to the next and whether our analysis is easy to follow. We also want to know whether we explain the policy trade-offs for different groups clearly enough, and whether any of our conclusions go beyond what the evidence supports. Given some limitations in the available data, we made a few assumptions where needed. If any part of our reasoning is unclear, please point it out directly!
+
+We would also like to hear your opinion on our scenarios for long-term rental housing supply. We used findings from a study in Berlin to explore potential changes in London. We want to know whether we have made the assumptions and limitations of this approach clear, and whether readers might mistake these illustrative scenarios for predictions of actual policy outcomes in London.
 
 {{< pagebreak >}}
 
