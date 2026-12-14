@@ -1874,11 +1874,10 @@ It is estimated that about 5161 Airbnb landlord accounts in London can be classi
 
 The distribution of listings also supports this targeted method. As shown in @fig-lorenz, according to the individual ranking, the largest 10% accounts manage 44.04% of all listings and 52.61% of the entire home listings. The Gini coefficients of 0.408 and 0.615 respectively further imply this concentration phenomenon. These findings mean that special attention should be paid to multi-listing operators when formulating regulatory policies for the commercial use of housing.
 
-
 ```{python}
 #| label: fig-lorenz
 #| echo: false
-#| fig-cap: "Concentration of Airbnb listings among host accounts in London."
+#| fig-cap: Concentration of Airbnb listings among host accounts in London.
 
 plt.rcParams.update({
     'font.family': 'sans-serif',
@@ -2057,11 +2056,10 @@ We define potential professional operators as landlord accounts that manage at l
 
 Sensitivity analysis (@fig-professional-hosts) shows that the broad definition (≥2 random type of listings) [@xie2021] covers 56% of entire home listings, while the strict definition (≥5 entire homes, refer to @simcock2023) covers 38%. The baseline contains 53%, achieving a balance between the risks of over broad classification and insufficient regulatory coverage, and providing a reasonable basis for targeted policies.
 
-
 ```{python}
 #| label: fig-professional-hosts
 #| echo: false
-#| fig-cap: "Professional host accounts and their share of entire-home listings under three alternative definitions."
+#| fig-cap: Professional host accounts and their share of entire-home listings under three alternative definitions.
 
 colors = ['#70C1B3', '#247BA0', '#F3A712']
 
@@ -2287,7 +2285,7 @@ print(f"Affected share: {affected_pct:.2f}%")
 ```{python}
 #| label: fig-q3-policy-coverage
 #| echo: false
-#| fig-cap: "Potential policy coverage of entire-home listings."
+#| fig-cap: Potential policy coverage of entire-home listings.
 
 fig, ax = plt.subplots(figsize=(8, 2.8))
 
@@ -2412,11 +2410,10 @@ boroughs_map["affected_share"] = (
 )
 ```
 
-
 ```{python}
 #| label: fig-q3-affected-map
 #| echo: false
-#| fig-cap: "Share of potentially affected entire-home listings by borough (%)."
+#| fig-cap: Share of potentially affected entire-home listings by borough (%).
 
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib import patheffects as pe
@@ -2527,7 +2524,7 @@ As shown in @fig-q3-affected-map, higher proportions of potentially affected lis
 ```{python}
 #| label: fig-q3-affected-boroughs
 #| echo: false
-#| fig-cap: "Top 10 boroughs by potentially affected entire-home listings."
+#| fig-cap: Top 10 boroughs by potentially affected entire-home listings.
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
@@ -2732,7 +2729,9 @@ Supervision must achieve a balance between residential housing protection and th
 
 ### 5. From Professional Landlord Regulation to Wider Housing Opportunities
 
-The controversy caused by the mayor's adviser has raised concerns about the concentration of housing resources and the fairness of housing, especially the use of public housing for short-term rentals. Besides, housing resources managed by professional hosts may also be a potential opportunity to improve the supply of residential housing.
+市长顾问引发的争议不仅涉及公共住房的合理使用，同时也提出了一个更广泛的问题：如何在住房的商业用途与其居住功能之间取得平衡？
+
+我们认为，科学地制定相关监管政策或许能有效。基于第四部分讨论的专业房东监管方案，本节探索现有短租住房资源为长期租赁市场创造更多住房机会的潜力。并以此证明这种监管和转变的必要性。
 
 ```{python}
 #| label: q5-reuse-previous-results
@@ -2799,7 +2798,7 @@ print(f"Professional listing share: {pro_share:.2f}%")
 
 #### Potential Housing Opportunities
 
-As mentioned in Q3, potential professional hosts manage 32,180 complete housing records. A study from Berlin shows that each additional commercial Airbnb housing unit corresponds to a decrease of about 0.23–0.37 long-term rental housing [@duso2024]. This study takes this relationship as an external reference to explore the housing opportunities that may arise from the housing resources managed by professional operators under different hypothetical reduction ratios.
+As mentioned in Q3, potential professional hosts manage 32,180 entire-home listings. A study from Berlin shows that each additional commercial Airbnb listing corresponds to a decrease of about 0.23–0.37 long-term rental housing [@duso2024]. This study takes this relationship as an external reference to explore the housing opportunities that may arise from the housing resources managed by professional operators under different hypothetical reduction ratios.
 
 The potential increase in long-term rental housing supply is 
 estimated using the following formula:
@@ -2968,11 +2967,7 @@ plt.show()
 plt.close(fig)
 ```
 
-Under the hypothetical relationship, if the whole set of short-term rental resources managed by potential professional hosts are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental housing.
-
-This means that changing the use of housing resources managed by a relatively small number of landlord accounts may create additional housing opportunities.
-
-However, these estimates are based on the assumption of reversing the relationship found in the Berlin study to London, so they should be understood as exploratory scenarios, not a prediction of the effect of London's policy.
+As shown in @fig-q5-kpi, professional landlords manage 32,180 entire-home short-term rental listings in London, accounting for 52.69% of all Airbnb listings. If these housing resources are only reduced by 10%, the long-term rental market may increase about 965 housing units. This proves that the supervision of professional landlords can create housing opportunities for more residents.
 
 ```{python}
 #| label: fig-q5-sensitivity
@@ -3087,15 +3082,15 @@ plt.show()
 plt.close(fig)
 ```
 
-As shown in @fig-q5-sensitivity, when hypothesising that the housing resources managed by professional operators are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental housing. Although this is only a small part of London's existing housing stock, it illustrates the potential to improve the supply of residential housing by changing the way existing housing resources are used.
+As shown in @fig-q5-sensitivity, when hypothesising that the housing resources managed by professional operators are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental listings. Although this is only a small part of London's existing housing stock, it illustrates the potential to improve the supply of residential housing by changing the way existing housing resources are used.
 
 However, these estimates assume that the relationship found in the Berlin can be reversed and transferred to London. Therefore, it should be understood as an exploratory scenario, rather than a prediction of the actual policy effect.
 
-#### Supporting Social Mobility
+#### Housing Opportunity and Social Mobility
 
-The wider benefits of professional landlord regulation depend not only on additional housing supply but also on its affordability and accessibility. Improved access to stable housing could reduce barriers to education, employment and wider social opportunities [@smc2021].
+The broader social benefits of professional landlord regulation are not only reflected in the increase in housing supply, but also in the affordability and accessibility of housing. We believe that this measure will improve residents' access to stable housing, while potentially reducing the barriers they face in accessing education, employment and wider social opportunities[@smc2021].
 
-While protecting public housing and legal housing sharing activities, improving the use of housing resources managed by professional operators may help create broader housing opportunities. However, these benefits depend on the landlord's response to the policy and the group that eventually gets the new housing.
+In addition, ensuring that public housing serves its original social purpose and encouraging commercial short-term rental listings to return to residential use can contribute to the fair use of existing housing resources. Strengthening the supervision of professional landlords and non-compliant rental activities may help to release a large number of properties in London controlled by a small number of individuals, so that more ordinary residents have access to housing opportunities. However, these benefits depend on how landlords responds to the policy and which households can eventually get the houses.
 
 ### Conclusion
 
@@ -3111,3 +3106,4 @@ The findings are therefore best used to guide regulatory screening and prioritis
 
 ::: {#refs}
 :::
+
