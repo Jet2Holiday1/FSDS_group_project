@@ -313,7 +313,6 @@ commercial_summary = pd.DataFrame({
 commercial_summary["Percentage (%)"] = (
     commercial_summary["Count"] / total_listings * 100
 ).round(2)
-
 ```
 
 ```{python}
@@ -324,7 +323,6 @@ display(commercial_summary)
 ```
 
 ```{python}
-
 print("High-intensity listings:", total_high)
 
 print(
@@ -718,7 +716,6 @@ pressure_summary = (
     .sort_values("spatial_pressure", ascending=False)
     .reset_index(drop=True)
 )
-
 ```
 
 ```{python}
@@ -729,7 +726,6 @@ display(pressure_summary.round(2))
 ```
 
 ```{python}
-
 # London-wide spatial pressure
 london_pressure = (
     pressure_summary["high_intensity_count"].sum() /
@@ -2607,9 +2603,9 @@ Supervision must achieve a balance between residential housing protection and th
 ::: {#refs}
 :::
 
-### 5. From Professional Landlord Regulation to Wider Housing Opportunities (~ 250 words)
+### 5. From Professional Landlord Regulation to Wider Housing Opportunities
 
-市长顾问引发的争议引起了人们对住房资源集中和住房公平性的担忧，特别是公共住房被用于短租的问题。除了监管方面的挑战，专业经营者管理的住房资源也可能成为改善住宅住房供应的潜在机会。
+The controversy caused by the mayor's adviser has raised concerns about the concentration of housing resources and the fairness of housing, especially the use of public housing for short-term rentals. Besides, housing resources managed by professional hosts may also be a potential opportunity to improve the supply of residential housing.
 
 ```{python}
 #| label: q5-reuse-previous-results
@@ -2676,7 +2672,7 @@ print(f"Professional listing share: {pro_share:.2f}%")
 
 #### Potential Housing Opportunities
 
-正如第三部分所识别的，潜在专业经营者管理着32,180条整套房源记录。来自柏林的研究表明，每增加一条商业 Airbnb 房源，约对应0.23–0.37套长期租赁住房的减少[@duso2024]。本研究将这一关系作为外部参考，探索专业经营者管理的房源在不同假设性减少比例下可能产生的住房机会。
+As mentioned in Q3, potential professional hosts manage 32,180 complete housing records. A study from Berlin shows that each additional commercial Airbnb housing unit corresponds to a decrease of about 0.23–0.37 long-term rental housing [@duso2024]. This study takes this relationship as an external reference to explore the housing opportunities that may arise from the housing resources managed by professional operators under different hypothetical reduction ratios.
 
 The potential increase in long-term rental housing supply is 
 estimated using the following formula:
@@ -2845,11 +2841,11 @@ plt.show()
 plt.close(fig)
 ```
 
-在假设的作用关系下，如果潜在专业经营者管理的整套短租房源减少10%，则可能对应约740–1,191套额外长期租赁住房。
+Under the hypothetical relationship, if the whole set of short-term rental resources managed by potential professional hosts are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental housing.
 
-这说明，改变由相对少数房东账户管理的住房资源的使用方式，可能创造额外的住宅住房机会。
+This means that changing the use of housing resources managed by a relatively small number of landlord accounts may create additional housing opportunities.
 
-然而，这些估计建立在将柏林研究发现的关系反向应用于伦敦的假设之上，因此应被理解为探索性情景，而不是对伦敦政策效果的预测。
+However, these estimates are based on the assumption of reversing the relationship found in the Berlin study to London, so they should be understood as exploratory scenarios, not a prediction of the effect of London's policy.
 
 ```{python}
 #| label: fig-q5-sensitivity
@@ -2964,27 +2960,15 @@ plt.show()
 plt.close(fig)
 ```
 
-如图所示，假设专业经营者管理的房源减少10%，则可能对应约740–1,191套额外长期租赁住房。虽然这仅相当于伦敦现有住房存量的一小部分，但它展示了通过改变现有住房资源的使用方式，改善住宅住房供应的潜力。
+As shown in @fig-q5-sensitivity, when hypothesising that the housing resources managed by professional operators are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental housing. Although this is only a small part of London's existing housing stock, it illustrates the potential to improve the supply of residential housing by changing the way existing housing resources are used.
 
-然而，这些估计假设柏林研究发现的关系可以反向应用于伦敦。因此，应将其理解为探索性情景，而非对实际政策效果的预测。
-
-As shown in the figure, assuming that the housing resources managed by professional operators are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental housing. Although this is only a small part of London's existing housing stock, it demonstrates the potential to improve the supply of residential housing by changing the way existing housing resources are used.
-
-However, these estimates assume that the relationship found in the Berlin study can be reversely applied to London. Therefore, it should be understood as an exploratory scenario, rather than a prediction of the actual policy effect.
-
-As shown in @fig-q5-sensitivity, a hypothetical 10% reduction in professional listings could correspond to approximately 740–1,191 additional long-term rental units. Although this represents only a small proportion of London's existing dwelling stock, it illustrates the potential for improving residential housing supply through changes in the use of existing housing resources.
-
-However, these estimates assume that the relationship identified in Berlin can be reversed and transferred to London. They should therefore be interpreted as illustrative scenarios rather than predictions.英文部分待修改
+However, these estimates assume that the relationship found in the Berlin can be reversed and transferred to London. Therefore, it should be understood as an exploratory scenario, rather than a prediction of the actual policy effect.
 
 #### Supporting Social Mobility
 
 The wider benefits of professional landlord regulation depend not only on additional housing supply but also on its affordability and accessibility. Improved access to stable housing could reduce barriers to education, employment and wider social opportunities [@smc2021].
 
-Alongside protecting public housing and legitimate home-sharing activities, better use of housing resources managed by professional operators could contribute to wider housing opportunities. However, these benefits depend on landlords' responses and who ultimately gains access to the additional housing.
-
-专业房东监管更广泛的效益不仅取决于额外住房供应，还取决于这些住房的可负担性和可获取性。改善居民获得稳定住房的机会，可能有助于减少教育、就业及更广泛社会发展机会的障碍。
-
-在保护公共住房和合法住房共享活动的同时，改善专业经营者管理的住房资源的使用方式，可能有助于创造更广泛的住房机会。然而，这些效益取决于房东对政策的响应，以及最终获得新增住房的群体。
+While protecting public housing and legal housing sharing activities, improving the use of housing resources managed by professional operators may help create broader housing opportunities. However, these benefits depend on the landlord's response to the policy and the group that eventually gets the new housing.
 
 ### Conclusion
 
