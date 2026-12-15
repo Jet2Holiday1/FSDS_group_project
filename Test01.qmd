@@ -1387,7 +1387,16 @@ boroughs_map["over_90_pct"] = (
 ) * 100
 ```
 
-:::: {.callout-note}
+<style>
+.q1-risk-box .cell,
+.q1-risk-box .cell-output,
+.q1-risk-box .cell-output pre {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+</style>
+
+::: {.callout-note .q1-risk-box}
 
 ## Let's have a look at the Key Findings of Borough-level regulatory risk: 
 
