@@ -498,7 +498,7 @@ commercial_summary.to_csv(
 # print("Results exported successfully.")
 ```
 
-#### 1.2 Spatial Pressure
+#### 1.2 Commercial short-term lets per 1,000 homes
 In order to compare the concentration of these listings relative to local housing stock, we calculated the number of high-intensity commercial listings per 1,000 dwellings in each district. Across London, there are 6.8 high-intensity listings per 1,000 dwellings. As shown in @fig-spatial-pressure, the highest rates are in the City of London (46.1), Westminster (33.7) and Kensington and Chelsea (27.4). Among the 33 local authorities, 20 have five or fewer high-intensity listings per 1,000 dwellings.
 
 As shown in @tbl-spatial-pressure, Westminster has the most high-intensity listings, with 4,501. The City of London has 358 listings. Because it has a much smaller housing stock, it has the highest rate per 1,000 dwellings.
