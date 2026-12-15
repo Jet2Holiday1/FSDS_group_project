@@ -22,6 +22,12 @@ format:
     include-in-header:
       text: |
         \addtokomafont{disposition}{\rmfamily}
+        \setkomafont{title}{\rmfamily\bfseries\Huge}
+        \setkomafont{section}{\rmfamily\bfseries\LARGE}
+        \setkomafont{subsection}{\rmfamily\bfseries\Large}
+        \setkomafont{subsubsection}{\rmfamily\bfseries\large}
+        \setkomafont{paragraph}{\rmfamily\bfseries\normalsize}
+        \setkomafont{subparagraph}{\rmfamily\bfseries\itshape\normalsize}
     mainfont: Spectral
     sansfont: Roboto Flex
     monofont: Liberation Mono
@@ -186,7 +192,7 @@ They have come to you---their crack team of data analysts and policy advisors---
 #### 1.0 Background
 We assess whether Airbnb in London is “out of control” by looking at three aspects: commercial intensity, spatial pressure and potential regulatory risk. Specifically, we examine how many listings meet our high-intensity commercial criteria, how many of these listings there are per 1,000 dwellings in each borough, and what proportion of entire-home listings are estimated to have been rented for more than 90 nights.
 
-#### 1.1 Commercial Intensity 商业强度
+#### 1.1 Commercial Intensity
 We classify Airbnb listings that meet three conditions as high-intensity commercial listings: they offer an entire home, have a minimum stay of fewer than 90 nights, and are marked as available for more than 180 days over the next 365 days. The 180-day threshold is based on previous research [@shabrina2022]. The study assumes that 50% of available nights would be booked, so 180 available nights would correspond to about 90 booked nights.
 
 As shown in @tbl-commercial-intensity and @fig-commercial-intensity, 26,258 of the 91,954 Airbnb listings in London meet these conditions, accounting for 28.6% of all listings and 43.4% of entire-home listings with a minimum stay of fewer than 90 nights.
@@ -502,7 +508,7 @@ commercial_summary.to_csv(
 # print("Results exported successfully.")
 ```
 
-#### 1.2 Spatial Pressure 空间压力
+#### 1.2 Spatial Pressure
 In order to compare the concentration of these listings relative to local housing stock, we calculated the number of high-intensity commercial listings per 1,000 dwellings in each district. Across London, there are 6.8 high-intensity listings per 1,000 dwellings. As shown in @fig-spatial-pressure, the highest rates are in the City of London (46.1), Westminster (33.7) and Kensington and Chelsea (27.4). Among the 33 local authorities, 20 have five or fewer high-intensity listings per 1,000 dwellings.
 
 As shown in @tbl-spatial-pressure, Westminster has the most high-intensity listings, with 4,501. The City of London has 358 listings. Because it has a much smaller housing stock, it has the highest rate per 1,000 dwellings.
@@ -1039,7 +1045,7 @@ pressure_summary.to_csv(
 # print("Spatial pressure results exported successfully.")
 ```
 
-#### 1.3 Potential Regulatory Risk 监管风险
+#### 1.3 Potential Regulatory Risk
 
 To assess potential regulatory risks, this study focuses on entire-home Airbnb listings with a minimum stay of fewer than 90 nights [@westminsterconservatives2026]. Listings with missing estimated occupancy data were excluded. Listings with an estimated occupancy exceeding 90 nights over the past 365 days were identified as listings presenting potential regulatory risks.
 
@@ -1320,7 +1326,7 @@ fig.savefig(
 plt.show()
 ```
 
-Borough-level variation
+##### Borough-level variation
 
 ```{python}
 # code03.3
