@@ -1106,10 +1106,6 @@ over_90_pct = over_90_count / total_entire * 100
 # print(f"Percentage: {over_90_pct:.2f}%")
 ```
 
-#### Results
-
-Overall spatial distribution
-
 The study found that about 21% of all entire-home listings were rented out for more than 90 days, suggesting that these properties may potentially violate the relevant regulations. We also found that these properties with potential regulatory risks were largely concentrated in central London areas, such as Westminster, Camden, the City of London, and Hammersmith and Fulham.
 
 ```{python}
@@ -1328,8 +1324,6 @@ fig.savefig(
 
 plt.show()
 ```
-
-##### Borough-level variation
 
 ```{python}
 # code03.3
@@ -1690,11 +1684,6 @@ Exceeding 90 nights should not be directly equated with a violation of the regul
 
 :::
 
-#### 1.4 Think about: How much of the problem in London's Airbnb market is linked to professional landlords?
-
-While the analysis identifies commercial intensity, spatial pressure and potential regulatory risks in London's Airbnb market, it remains unclear to what extent these issues are associated with professional landlords. 
-
-The following sections examine the scale of professional Airbnb operations and whether the proposed regulation effectively targets the identified issues.
 
 ### 2. Professional Landlords and Market Concentration
 
@@ -2342,7 +2331,6 @@ fig.savefig(
 
 plt.show()
 ```
-
 
 #### 3.2 Spatial Distribution of Affected Listings
 
@@ -3102,4 +3090,3 @@ Finally, we recommend that the Mayor prioritise professional operators managing 
 
 ::: {#refs}
 :::
-
