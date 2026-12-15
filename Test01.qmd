@@ -3092,13 +3092,13 @@ In addition, ensuring that public housing serves its original social purpose and
 
 ### Conclusion
 
-伦敦的 Airbnb 市场已经实现商业化，但现有证据并未表明其已经失控。相对于当地住房存量，高强度商业短租房源集中在伦敦中心城区。在基准定义下，5,161 个潜在专业经营账户仅占全部房东账户的 10.05%，却管理着 52.69% 的整套房源。房源的高度集中为实施针对性监管提供了依据。
+London's Airbnb market is commercialised, but the available evidence doesn't show that it is completely out of control. Relative to local housing stock, high-intensity commercial listings are concentrated in central London. Under the baseline definition, 5,161 potential professional host accounts represent only 10.05% of all host accounts, but manage 52.69% of entire-home listings. This concentration suggests that targeted regulation could be effective.
 
-我们建议市长引入强制注册制度，并修订反对党的税收方案，使其同时涵盖 Council Tax 和 Business Rates。市长应根据房源经营规模、出租强度和当地住房压力制定监管措施，以保护社会住房和合法的住房共享活动，同时减少对旅游经济的不利影响。我们的情景分析表明，如果潜在专业经营者管理的整套房源减少 10%，长期租赁市场可能增加约 740–1,191 套住房。虽然这一规模相对于伦敦的住房存量较小，但对少数专业经营者实施针对性监管，有助于改善居民的住房机会和促进社会流动性。
+We recommend that the Mayor introduce a compulsory registration system and revise the opposition's tax proposal to cover both Council Tax and Business Rates. The Mayor should design regulatory measures based on portfolio size, rental intensity and local housing pressure. These measures should protect social housing and legitimate home-sharing while limiting harm to the tourism economy. In our scenario analysis, a 10% reduction in entire-home listings managed by potential professional operators could add around 740–1,191 homes to the long-term rental market. The gain is small relative to London's housing stock, but it comes from regulating only a minority of host accounts. Targeted regulation of a small group of operators can therefore improve housing opportunities for residents and support social mobility.
 
-我们的研究结果取决于两个方面的选择：如何定义专业经营者，以及如何设定住房供给情景。房东账户不一定与房产所有者相对应，仅凭房源可用天数和估算入住晚数也无法证明商业经营行为。因此，我们比较了三种专业经营者的定义，潜在政策覆盖范围占整套房源的 37.83%–56.41%。分类阈值会影响监管的范围和公平性，因此政策制定者需要明确阈值及其设定依据。在住房供给情景分析中，我们将 Duso et al.（2024）在柏林研究中发现的关系逆向应用于伦敦，并以区间形式呈现潜在住房供给的规模。此外，行政区尺度的分析可能掩盖社区之间的差异，因此我们建议地方政府在更精细的空间尺度上开展针对性执法。
+Because host accounts do not necessarily correspond to property owners, and availability and estimated occupancy alone cannot establish commercial operation, we compare three definitions of professional operators. Policy coverage ranges from 37.83% to 56.41% of entire-home listings, so classification thresholds affect both the scope and fairness of regulation, and policymakers should specify and justify them. For the housing supply scenario, we apply the relationship identified by Duso et al. (2024) in Berlin to London in reverse, and present the gain as a range. Because borough-level analysis may mask differences between neighbourhoods, local authorities should target enforcement at a finer spatial scale.
 
-根据上述发现，我们建议市长可以优先监管管理着大量房源的专业经营者，并通过强制注册制度收集房产所有权信息和实际预订记录。这些数据有助于进一步完善专业经营者的分类标准，也有助于评估政策实施后住房供给、租金及不同社会群体住房机会的变化。
+Finally, we recommend that the Mayor prioritise professional operators managing large portfolios, and use compulsory registration to collect property ownership information and actual booking records. These data would help refine classification criteria and evaluate policy effects on housing supply, rents and housing opportunities across social groups.
 
 ## References
 
