@@ -22,6 +22,11 @@ format:
   pdf:
     include-in-header:
       text: |
+        \usepackage{caption}
+        \usepackage{needspace}
+        \definecolor{figcaptiongray}{HTML}{606060}
+        \DeclareCaptionFont{figsmallgray}{\fontsize{9.5pt}{11.5pt}\selectfont\color{figcaptiongray}}
+        \captionsetup[figure]{font=figsmallgray,labelfont=bf,justification=centering}
         \addtokomafont{disposition}{\rmfamily}
         \setkomafont{title}{\rmfamily\bfseries\Huge}
         \setkomafont{section}{\rmfamily\bfseries\LARGE}
@@ -166,7 +171,27 @@ main .callout .callout-title { font-weight: 700; }
         print-color-adjust: exact !important;
     }
 }
+main figure figcaption.quarto-float-fig {
+    font-size: 9.5pt !important;
+    color: #606060 !important;
+    line-height: 1.25;
+    text-align: center;
+}
 </style>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("main figure figcaption.quarto-float-fig").forEach(cap => {
+        const node = cap.firstChild;
+        if (!node || node.nodeType !== Node.TEXT_NODE) return;
+        const match = node.data.match(/^\s*(Figure\s+\d+:)/);
+        if (!match) return;
+        const label = document.createElement("strong");
+        label.textContent = match[1];
+        node.deleteData(0, match[0].length);
+        cap.prepend(label);
+    });
+});
+</script>
 ```
 
 ```{python}
@@ -2882,6 +2907,10 @@ print(f"Professional listing share: {pro_share:.2f}%")
 #### Potential Housing Opportunities
 
 As mentioned in Q3, potential professional hosts manage 32,180 entire-home listings. A study from Berlin shows that each additional commercial Airbnb listing corresponds to a decrease of 0.23–0.37 long-term rental housing [@duso2024]. We use this relationship as an external reference to explore potential housing gains under different reduction scenarios.
+
+```{=latex}
+\Needspace{16\baselineskip}
+```
 
 The potential increase in long-term rental housing supply is 
 estimated using the following formula:
