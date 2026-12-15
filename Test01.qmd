@@ -176,23 +176,13 @@ We would also like to hear your opinion on our scenarios for long-term rental ho
 {{< pagebreak >}}
 
 
-# Briefing
+### 1. Airbnb activity and regulatory risks in London
 
 
-In the midst of an election, a newspaper has broken the story of an advisor on social mobility to the Mayor owning three homes, two of which are let on Airbnb (one of which is still council-owned housing!). The opposition has announced a plan to force all *professional landlords* to register their properties and face higher Council Tax rates claiming that Airbnb is 'out of control' in the capital. 
-
-The Mayor wants to understand the scale of the 'problem' and the likely impacts of the opposition's proposal so that they can either adopt it (and show how responsive they are) or demonstrate how poorly thought-through the opposition's proposal is (and show that they're not ready to govern). 
-
-They have come to you---their crack team of data analysts and policy advisors---for a briefing supported by evidence and visualisations that they can use in their campaign communications. You are working in an information-poor environment, so you will need to make assumptions, justify them clearly, and show how they affect your conclusions. Use data, reasoning, and clear visualisation to build a persuasive and evidence-informed argument.
-
-
-### 1. Is Airbnb 'out of control' in London?
-
-
-#### 1.0 Background
+#### 1.0 How we assess Airbnb activity
 We assess whether Airbnb in London is “out of control” by looking at three aspects: commercial intensity, spatial pressure and potential regulatory risk. Specifically, we examine how many listings meet our high-intensity commercial criteria, how many of these listings there are per 1,000 dwellings in each borough, and what proportion of entire-home listings are estimated to have been rented for more than 90 nights.
 
-#### 1.1 Commercial Intensity
+#### 1.1 The scale of commercial short-term letting
 We classify Airbnb listings that meet three conditions as high-intensity commercial listings: they offer an entire home, have a minimum stay of fewer than 90 nights, and are marked as available for more than 180 days over the next 365 days. The 180-day threshold is based on previous research [@shabrina2022]. The study assumes that 50% of available nights would be booked, so 180 available nights would correspond to about 90 booked nights.
 
 As shown in @tbl-commercial-intensity and @fig-commercial-intensity, 26,258 of the 91,954 Airbnb listings in London meet these conditions, accounting for 28.6% of all listings and 43.4% of entire-home listings with a minimum stay of fewer than 90 nights.
