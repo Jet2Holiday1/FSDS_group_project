@@ -179,7 +179,6 @@ We would also like to hear your opinion on our scenarios for long-term rental ho
 ### 1. Airbnb activity and regulatory risks in London
 
 
-#### 1.0 How we assess Airbnb activity
 We assess whether Airbnb in London is “out of control” by looking at three aspects: commercial intensity, spatial pressure and potential regulatory risk. Specifically, we examine how many listings meet our high-intensity commercial criteria, how many of these listings there are per 1,000 dwellings in each borough, and what proportion of entire-home listings are estimated to have been rented for more than 90 nights.
 
 #### 1.1 The scale of commercial short-term letting
