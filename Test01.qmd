@@ -179,7 +179,7 @@ We would also like to hear your opinion on our scenarios for long-term rental ho
 ### 1. Airbnb activity and regulatory risks in London
 
 
-We assess whether Airbnb in London is “out of control” by looking at three aspects: commercial intensity, spatial pressure and potential regulatory risk. Specifically, we examine how many listings meet our high-intensity commercial criteria, how many of these listings there are per 1,000 dwellings in each borough, and what proportion of entire-home listings are estimated to have been rented for more than 90 nights.
+In our view, Airbnb in London is partly 'out of control', mainly in the centre. High-intensity commercial listings make up 28.6% of the total, and their rate per 1,000 dwellings is highest in central boroughs. We estimate that about 21% of eligible entire-home listings were let for over 90 nights. This points to regulatory risk, though not necessarily breaches.
 
 #### 1.1 The scale of commercial short-term letting
 We classify Airbnb listings that meet three conditions as high-intensity commercial listings: they offer an entire home, have a minimum stay of fewer than 90 nights, and are marked as available for more than 180 days over the next 365 days. The 180-day threshold is based on previous research [@shabrina2022]. The study assumes that 50% of available nights would be booked, so 180 available nights would correspond to about 90 booked nights.
