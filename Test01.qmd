@@ -2729,9 +2729,9 @@ Supervision must achieve a balance between residential housing protection and th
 
 ### 5. From Professional Landlord Regulation to Wider Housing Opportunities
 
-市长顾问引发的争议不仅涉及公共住房的合理使用，同时也提出了一个更广泛的问题：如何在住房的商业用途与其居住功能之间取得平衡？
+The controversy surrounding the Mayor's adviser not only concerns the appropriate use of public housing but also raises a broader question: how can we strike a balance between the commercial use of housing and its residential function?
 
-我们认为，科学地制定相关监管政策或许能有效。基于第四部分讨论的专业房东监管方案，本节探索现有短租住房资源为长期租赁市场创造更多住房机会的潜力。并以此证明这种监管和转变的必要性。
+We believe that evidence-based regulation may help address this issue. Building on the regulatory proposal for professional landlords discussed in Section 4, this section explores the potential for existing short-term rental properties to return to the long-term rental market and create more housing opportunities, thereby providing further justification for such regulation.
 
 ```{python}
 #| label: q5-reuse-previous-results
