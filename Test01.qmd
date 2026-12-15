@@ -1,7 +1,7 @@
 ---
 date: last-modified
-bibliography: bio.bib
-csl: harvard-cite-them-right.csl
+bibliography: https://raw.githubusercontent.com/Jet2Holiday1/FSDS_group_project/main/bio.bib
+csl: https://raw.githubusercontent.com/jreades/fsds/master/assessments/harvard-cite-them-right.csl
 title: jet2holiday Group Project
 fig-cap-location: bottom
 fig-align: center
@@ -509,19 +509,28 @@ Westminster has the most high-intensity listings, with 4,501. The City of London
 ```{python}
 #| output: false
 ## code02.1 Dwelling Stock Data Loading
-
-import pandas as pd
+# Download dwelling stock data if missing
 from pathlib import Path
+from urllib.request import urlretrieve
 
 dwelling_file = Path("data/LiveTable125.ods")
+dwelling_file.parent.mkdir(parents=True, exist_ok=True)
 
-# Read the unrounded dwelling stock estimates
+if not dwelling_file.exists():
+    dwelling_url = (
+        "https://assets.publishing.service.gov.uk/media/"
+        "6a0dcbf65c3c79da61662e39/LiveTable125.ods"
+    )
+    urlretrieve(dwelling_url, dwelling_file)
+
+# Read dwelling stock data
 dwelling_raw = pd.read_excel(
     dwelling_file,
     sheet_name="LT_125_unrounded",
     engine="odf",
     header=5
 )
+
 
 print("Dataset shape:", dwelling_raw.shape)
 
@@ -3102,9 +3111,9 @@ London's Airbnb market is commercialised, but the evidence doesn't show that it 
 
 We recommend that the Mayor introduce compulsory registration and revise the opposition's tax proposal to cover both Council Tax and Business Rates. Regulation should reflect portfolio size, rental intensity and local housing pressure. In our scenario analysis, a 10% reduction in professional operators' entire-home listings would add 740–1,191 long-term rental homes. The gain is small relative to housing stock, but it comes from regulating only a minority of host accounts and supports social mobility.
 
-Because host accounts may not match property owners, we compared three definitions of professional operators; policy coverage ranges from 37.83% to 56.41% of entire-home listings, so thresholds affect scope and fairness and should be justified. The housing supply scenario applies the relationship @duso2024 identified in Berlin to London in reverse, so we present the gain as a range. Because borough-level analysis may mask neighbourhood differences, enforcement should target a finer spatial scale.
+Because host accounts may not match property owners, we compared three definitions of professional operators; policy coverage ranges from 37.83% to 56.41% of entire-home listings, so thresholds affect scope and fairness and should be justified. Because the housing supply scenario applies the relationship @duso2024 identified in Berlin to London in reverse, we present the gain as a range. Because borough-level analysis may mask neighbourhood differences, enforcement should target a finer spatial scale.
 
-Finally, we recommend that the Mayor prioritise professional operators managing large portfolios, using compulsory registration to collect ownership and booking data. This would let us test the classification criteria and track how policy affects housing supply and rents.
+Finally, we recommend that the Mayor prioritise professional operators managing large portfolios, and use compulsory registration to collect property ownership information and actual booking records. These data would help refine classification criteria and evaluate policy effects on housing supply, rents and housing opportunities across social groups.
 
 ## References
 
