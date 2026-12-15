@@ -192,6 +192,7 @@ As shown in @tbl-commercial-intensity and @fig-commercial-intensity, 26,258 of t
 ```
 
 ```{python}
+#| output: false
 ## code01
 ## Basic Data Loading
 
@@ -241,6 +242,7 @@ import matplotlib.patheffects as pe
 ```
 
 ```{python}
+#| output: false
 ## code01.1
 ## Data Checking
 
@@ -251,7 +253,6 @@ columns = [
     "availability_365"
 ]
 
-display(df[columns].head())
 
 # Missing values
 display(df[columns].isna().sum())
@@ -267,6 +268,10 @@ display(
 
 # Duplicate records
 print("Duplicate listing IDs:", df["id"].duplicated().sum())
+```
+
+```{python}
+display(df[columns].head())
 ```
 
 ```{python}
@@ -339,6 +344,7 @@ display(commercial_summary)
 ```
 
 ```{python}
+#| output: false
 print("High-intensity listings:", total_high)
 
 print(
@@ -504,6 +510,7 @@ In order to compare the concentration of these listings relative to local housin
 As shown in @tbl-spatial-pressure, Westminster has the most high-intensity listings, with 4,501. The City of London has 358 listings. Because it has a much smaller housing stock, it has the highest rate per 1,000 dwellings.
 
 ```{python}
+#| output: false
 ## code02.1 Dwelling Stock Data Loading
 
 import pandas as pd
@@ -525,6 +532,7 @@ display(dwelling_raw.head())
 ```
 
 ```{python}
+#| output: false
 ## code02.2 Dwelling Stock Data Munging
 
 # Select London local authorities using ONS codes
@@ -570,6 +578,7 @@ display(dwelling_stock)
 ```
 
 ```{python}
+#| output: false
 ## code02.3 Spatial Join
 
 import geopandas as gpd
@@ -617,6 +626,7 @@ print("Matching rate:", f"{matched_count / len(high_intensity):.2%}")
 ```
 
 ```{python}
+#| output: false
 ## code02.4 Borough-level Aggregation
 
 pressure_counts = (
@@ -646,6 +656,7 @@ display(
 ```
 
 ```{python}
+#| output: false
 ## code02.5 Data Merge
 
 # Check borough name field
@@ -742,6 +753,7 @@ display(pressure_summary.round(2))
 ```
 
 ```{python}
+#| output: false
 # London-wide spatial pressure
 london_pressure = (
     pressure_summary["high_intensity_count"].sum() /
@@ -775,6 +787,7 @@ print(
 ```
 
 ```{python}
+#| output: false
 ## code02.7 Classification Checking
 
 import numpy as np
