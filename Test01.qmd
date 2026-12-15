@@ -1065,37 +1065,39 @@ Where:
 
 ```{python}
 ## code03.1
-# 按照 estimated_occupancy_l365d > 90 为条件进行筛选，绘制整套房源出租超过90天的房屋
-# limitation：本分析只能识别潜在监管风险，而不能直接认定是否违法
-# 1.只能判断是否超过90天，无法判断是否非法  2.数据 estimated_occupancy_l365d 是过去365天的估计出租晚数  
+# Identify and map entire-home listings with estimated occupancy exceeding 90 nights.
+
+# Limitations: This analysis identifies potential regulatory risks rather than confirmed violations.
+# 1. Exceeding 90 nights does not necessarily indicate illegal activity.
+# 2. estimated_occupancy_l365d represents estimated occupancy over the past 365 days.
 
 ## Data munging
-# 筛选允许短租的整套房源
+# Select entire-home listings available for short-term rental
 entire_homes = df[
     (df["room_type"] == "Entire home/apt") &
     (df["minimum_nights"] < 90)
 ].copy()
 
-# 排除估计出租晚数缺失的房源
+# Exclude listings with missing estimated occupancy values
 valid_homes = entire_homes.dropna(
     subset=["estimated_occupancy_l365d"]
 )
 
-# 筛选出租超过 90 days 的
+# Select listings with estimated occupancy exceeding 90 nights
 over_90 = entire_homes[
     entire_homes["estimated_occupancy_l365d"] > 90
 ].copy()
 
-# 筛选估计出租未超过90晚的房源
+# Select listings with estimated occupancy not exceeding 90 nights
 under_90 = entire_homes[
     entire_homes["estimated_occupancy_l365d"] <= 90
 ].copy()
 
-# 计算数量
+# Calculate listing counts
 total_entire = len(valid_homes)
 over_90_count = len(over_90)
 
-# 计算比例
+# Calculate the percentage of listings exceeding 90 nights
 over_90_pct = over_90_count / total_entire * 100
 
 # print(f"Entire home listings: {total_entire}")
@@ -2182,7 +2184,6 @@ plt.show()
 
 However, professional operators may manage rather than own real estate [@bosma2022]. Therefore, the baseline standard should be used as the basis for preliminary registration screening, and property rights and commercial activities should be verified before additional municipal taxes are imposed. This can reduce the risk of unfair classification and help estimate the scope of potential policy impact.
 
-
 ```{python}
 #| label: q2-host-classification-export
 #| include: false
@@ -3096,4 +3097,3 @@ The findings are therefore best used to guide regulatory screening and prioritis
 
 ::: {#refs}
 :::
-
