@@ -3090,13 +3090,13 @@ In addition, ensuring that public housing serves its original social purpose and
 
 ### Conclusion
 
-London's Airbnb market exhibits clear signs of commercialisation and potential regulatory risks, but the evidence is insufficient to support the opposition's claim that it is 'out of control'. High-intensity commercial listings are particularly concentrated in central London relative to local housing stock. Under the baseline definition, 5,161 potential professional host accounts (10.05% of all host accounts) manage 52.69% of entire-home listings, suggesting substantial scope for targeted regulation.
+伦敦的 Airbnb 市场已经实现商业化，但现有证据并未表明其已经失控。相对于当地住房存量，高强度商业短租房源集中在伦敦中心城区。在基准定义下，5,161 个潜在专业经营账户仅占全部房东账户的 10.05%，却管理着 52.69% 的整套房源。房源的高度集中为实施针对性监管提供了依据。
 
-We recommend that the Mayor adopt a compulsory registration system and revise the tax proposal to account for both Council Tax and Business Rates. Enforcement should reflect portfolio size, rental intensity and local housing pressure while protecting public housing, legitimate home-sharing and the tourism economy. Regulating commercial short-term rentals could release some housing into the long-term rental market. Although the estimated gains are modest, such regulation could complement wider efforts to improve housing opportunities and support social mobility.
+我们建议市长引入强制注册制度，并修订反对党的税收方案，使其同时涵盖 Council Tax 和 Business Rates。市长应根据房源经营规模、出租强度和当地住房压力制定监管措施，以保护社会住房和合法的住房共享活动，同时减少对旅游经济的不利影响。我们的情景分析表明，如果潜在专业经营者管理的整套房源减少 10%，长期租赁市场可能增加约 740–1,191 套住房。虽然这一规模相对于伦敦的住房存量较小，但对少数专业经营者实施针对性监管，有助于改善居民的住房机会和促进社会流动性。
 
-Our analysis provides a quantitative basis for policymaking in an information-poor environment, but its findings depend on operational definitions and assumptions. Across alternative definitions of professional hosts, potential policy coverage varies from 37.83% to 56.41% of entire-home listings, showing that classification choices affect regulatory coverage and may have implications for fairness. Host accounts do not necessarily correspond to property owners, while availability and estimated occupancy cannot establish commercial status or non-compliance. Borough-level analysis may mask variation between neighbourhoods. Furthermore, the housing supply scenarios assume that the relationship identified in Berlin can be reversed and transferred to London; they are illustrative rather than predictive.
+我们的研究结果取决于两个方面的选择：如何定义专业经营者，以及如何设定住房供给情景。房东账户不一定与房产所有者相对应，仅凭房源可用天数和估算入住晚数也无法证明商业经营行为。因此，我们比较了三种专业经营者的定义，潜在政策覆盖范围占整套房源的 37.83%–56.41%。分类阈值会影响监管的范围和公平性，因此政策制定者需要明确阈值及其设定依据。在住房供给情景分析中，我们将 Duso et al.（2024）在柏林研究中发现的关系逆向应用于伦敦，并以区间形式呈现潜在住房供给的规模。此外，行政区尺度的分析可能掩盖社区之间的差异，因此我们建议地方政府在更精细的空间尺度上开展针对性执法。
 
-The findings are therefore best used to guide regulatory screening and prioritise enforcement, rather than establish violations or predict policy outcomes. Future research should validate classifications against registration, ownership and actual booking data, and evaluate changes in housing supply, rents and housing access across social groups over time.
+根据上述发现，我们建议市长可以优先监管管理着大量房源的专业经营者，并通过强制注册制度收集房产所有权信息和实际预订记录。这些数据有助于进一步完善专业经营者的分类标准，也有助于评估政策实施后住房供给、租金及不同社会群体住房机会的变化。
 
 ## References
 
