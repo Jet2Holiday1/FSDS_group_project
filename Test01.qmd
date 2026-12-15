@@ -1116,7 +1116,7 @@ The study found that about 21% of all entire-home listings were rented out for m
 #| fig-cap: Spatial distribution of entire-home Airbnb listings.
 
 ## Data visualization
-# scatter plot 绘制散点图
+# scatter plot
 
 import geopandas as gpd
 import matplotlib.pyplot as plt
@@ -1333,7 +1333,7 @@ plt.show()
 ```{python}
 # code03.3
 ## Data munging
-# Borough-level aggregation 统计各区占比
+# Borough-level aggregation
 import numpy as np
 
 # Convert borough boundaries to British National Grid
@@ -2810,7 +2810,6 @@ Where:
 
 # code05.3
 ## scenario preparation
-## 将情景参数统一放在这里，后面的 KPI 和 Heatmap 共同复用，避免两张图使用不同的参数
 
 # Define scenario assumptions
 
