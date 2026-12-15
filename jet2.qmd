@@ -236,9 +236,9 @@ We pledge our honour that the work presented in this assessment is our own. Wher
 
 We, [jet2holiday], used ChatGPT in an assistive role under Category 2 of the course AI policy. We used it to help us understand an error in a geopandas spatial join, to explain the Gini coefficient and Lorenz curve, to suggest changes to the legend and colours of our maps, to suggest keywords for our literature search, and to check the grammar of some English paragraphs we had written. We made all code changes ourselves, read and checked every source we cite, and did not change our arguments or structure based on the grammar feedback. Our methods, definitions, scenario assumptions, policy recommendations and conclusions are our own work.
 
-Date:
+Date: 15 December 2026
 
-Student Numbers: 
+Student Numbers: 26210839, 26045353, 25230511, 24244732, 26034680
 
 ## Priorities for Feedback
 
