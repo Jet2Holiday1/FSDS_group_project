@@ -188,10 +188,6 @@ We classify Airbnb listings that meet three conditions as high-intensity commerc
 As shown in @fig-commercial-intensity, 26,258 of the 91,954 Airbnb listings in London meet these conditions, accounting for 28.6% of all listings. They also account for 43.4% of entire-home listings with a minimum stay of fewer than 90 nights.
 
 ```{python}
-## 请按照实验步骤/需求进行分块，便于移动和修改
-```
-
-```{python}
 #| output: false
 ## code01
 ## Basic Data Loading
