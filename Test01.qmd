@@ -185,7 +185,7 @@ We assess whether Airbnb in London is “out of control” by looking at three a
 #### 1.1 The scale of commercial short-term letting
 We classify Airbnb listings that meet three conditions as high-intensity commercial listings: they offer an entire home, have a minimum stay of fewer than 90 nights, and are marked as available for more than 180 days over the next 365 days. The 180-day threshold is based on previous research [@shabrina2022]. The study assumes that 50% of available nights would be booked, so 180 available nights would correspond to about 90 booked nights.
 
-As shown in @tbl-commercial-intensity and @fig-commercial-intensity, 26,258 of the 91,954 Airbnb listings in London meet these conditions, accounting for 28.6% of all listings and 43.4% of entire-home listings with a minimum stay of fewer than 90 nights.
+As shown in @fig-commercial-intensity, 26,258 of the 91,954 Airbnb listings in London meet these conditions, accounting for 28.6% of all listings. They also account for 43.4% of entire-home listings with a minimum stay of fewer than 90 nights.
 
 ```{python}
 ## 请按照实验步骤/需求进行分块，便于移动和修改
@@ -271,6 +271,7 @@ print("Duplicate listing IDs:", df["id"].duplicated().sum())
 ```
 
 ```{python}
+#| include: false
 display(df[columns].head())
 ```
 
@@ -338,6 +339,7 @@ commercial_summary["Percentage (%)"] = (
 
 ```{python}
 #| label: tbl-commercial-intensity
+#| include: false
 #| tbl-cap: Airbnb listings in London by screening category.
 
 display(commercial_summary)
@@ -507,7 +509,7 @@ commercial_summary.to_csv(
 #### 1.2 Commercial short-term lets per 1,000 homes
 In order to compare the concentration of these listings relative to local housing stock, we calculated the number of high-intensity commercial listings per 1,000 dwellings in each district. Across London, there are 6.8 high-intensity listings per 1,000 dwellings. As shown in @fig-spatial-pressure, the highest rates are in the City of London (46.1), Westminster (33.7) and Kensington and Chelsea (27.4). Among the 33 local authorities, 20 have five or fewer high-intensity listings per 1,000 dwellings.
 
-As shown in @tbl-spatial-pressure, Westminster has the most high-intensity listings, with 4,501. The City of London has 358 listings. Because it has a much smaller housing stock, it has the highest rate per 1,000 dwellings.
+Westminster has the most high-intensity listings, with 4,501. The City of London has 358 listings. Because it has a much smaller housing stock, it has the highest rate per 1,000 dwellings.
 
 ```{python}
 #| output: false
@@ -747,6 +749,7 @@ pressure_summary = (
 
 ```{python}
 #| label: tbl-spatial-pressure
+#| include: false
 #| tbl-cap: High-intensity commercial listings and spatial pressure by London local authority.
 
 display(pressure_summary.round(2))
