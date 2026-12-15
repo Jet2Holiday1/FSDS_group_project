@@ -48,7 +48,7 @@ jupyter:
       extension: .qmd
       format_name: quarto
       format_version: '1.0'
-      jupytext_version: 1.19.7
+      jupytext_version: 1.19.8
   kernelspec:
     display_name: Python 3 (ipykernel)
     language: python
