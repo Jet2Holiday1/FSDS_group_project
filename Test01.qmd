@@ -153,7 +153,9 @@ jupyter:
 
 ## Declaration of Authorship {.unnumbered .unlisted}
 
-We, [jet2holiday], pledge our honour that the work presented in this assessment is our own. Where information has been derived from other sources, we confirm that this has been indicated in the work. Where a Large Language Model such as ChatGPT has been used we confirm that we have made its contribution to the final submission clear.
+We pledge our honour that the work presented in this assessment is our own. Where information has been derived from other sources, we confirm that this has been indicated in the work. Where a Large Language Model such as ChatGPT has been used we confirm that we have made its contribution to the final submission clear.
+
+We, [jet2holiday], used ChatGPT in an assistive role under Category 2 of the course AI policy. We used it to help us understand an error in a geopandas spatial join, to explain the Gini coefficient and Lorenz curve, to suggest changes to the legend and colours of our maps, to suggest keywords for our literature search, and to check the grammar of some English paragraphs we had written. We made all code changes ourselves, read and checked every source we cite, and did not change our arguments or structure based on the grammar feedback. Our methods, definitions, scenario assumptions, policy recommendations and conclusions are our own work.
 
 Date:
 
@@ -2175,11 +2177,6 @@ plt.show()
 However, professional operators may manage rather than own real estate [@bosma2022]. Therefore, the baseline standard should be used as the basis for preliminary registration screening, and property rights and commercial activities should be verified before additional municipal taxes are imposed. This can reduce the risk of unfair classification and help estimate the scope of potential policy impact.
 
 
-## References
-
-::: {#refs}
-:::
-
 ```{python}
 #| label: q2-host-classification-export
 #| include: false
@@ -2713,9 +2710,6 @@ In London, the increase in the density of non-compliant Airbnb listings is relat
 #### City: Spatial Equity and Urban Economy 
 
 Supervision must achieve a balance between residential housing protection and the economic benefits of tourism accommodation [@bivens2019]. The proposal may improve the allocation of housing for residential purposes, but it may also reduce the supply of tourist accommodation. Cities with greater housing pressure may benefit more from regulation, while districts that rely on tourism may face greater economic costs. Our spatial analysis illustrates that there are differences in housing pressure and commercial leasing concentration, so law enforcement should give priority to the districts where commercial short-term leasing causes the greatest potential pressure on residential housing.
-
-::: {#refs}
-:::
 
 ### 5. From Professional Landlord Regulation to Wider Housing Opportunities
 
