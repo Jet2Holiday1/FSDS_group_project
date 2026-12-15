@@ -2464,11 +2464,31 @@ ax.set_title(
     fontsize=16,
     fontweight="bold",
     color="#153B50",
-    loc="left",
-    pad=15
+    loc="center",
+    pad=20
 )
 
 ax.set_axis_off()
+
+# North arrow
+ax.annotate(
+    "N",
+    xy=(0.95, 0.94),
+    xytext=(0.95, 0.84),
+    xycoords="axes fraction",
+    ha="center",
+    va="center",
+    fontsize=12,
+    fontweight="bold",
+    color="#153B50",
+    arrowprops=dict(
+        facecolor="#153B50",
+        edgecolor="#153B50",
+        width=2.5,
+        headwidth=9,
+        headlength=12
+    )
+)
 
 # Data source
 fig.text(
@@ -2481,7 +2501,7 @@ fig.text(
 )
 
 # Reserve space for source
-fig.tight_layout(rect=[0, 0.06, 1, 1])
+fig.tight_layout(rect=[0, 0.06, 1, 0.94])
 
 # Adjust overlapping labels
 adjust_text(
