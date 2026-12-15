@@ -48,7 +48,7 @@ jupyter:
       extension: .qmd
       format_name: quarto
       format_version: '1.0'
-      jupytext_version: 1.19.7
+      jupytext_version: 1.19.8
   kernelspec:
     display_name: Python 3 (ipykernel)
     language: python
@@ -2348,7 +2348,7 @@ fig.savefig(
 plt.show()
 ```
 
-As shown in @fig-q3-policy-coverage, 32,180 (52.7%) of London's 61,074 entire-home Airbnb listings are managed by professional hosts under the baseline definition.
+Under the baseline definition, 32,180 of London's 61,074 entire-home Airbnb listings (52.7%) are managed by professional hosts (Figure 7).
 
 #### 3.2 Spatial Distribution of Affected Listings
 
@@ -2526,7 +2526,7 @@ fig.savefig(
 plt.show()
 ```
 
-As shown in @fig-q3-affected-map, higher proportions of potentially affected listings are observed in central London, particularly in Westminster, the City of London and Kensington and Chelsea. In contrast, lower proportions are found in boroughs such as Lewisham in south-east London and Waltham Forest in north-east London.
+The borough-level distribution reveals a clear spatial variation (Figure 8). Higher proportions of potentially affected listings are concentrated in central London, particularly in Westminster, the City of London and Kensington and Chelsea. In contrast, lower proportions are found in boroughs such as Lewisham in south-east London and Waltham Forest in north-east London.
 
 #### 3.3 Affected Listings by Borough
 
@@ -2635,7 +2635,7 @@ fig.savefig(
 plt.show()
 ```
 
-As shown in @fig-q3-affected-boroughs, Westminster has the largest number of potentially affected listings (6,761), followed by Kensington and Chelsea (3,894) and Camden (2,779). Together, these three boroughs account for 41.7% of all potentially affected listings in London.
+In terms of absolute numbers (Figure 9), Westminster has the largest number of potentially affected listings (6,761), followed by Kensington and Chelsea (3,894) and Camden (2,779). Together, these three boroughs account for 41.7% of all potentially affected listings in London.
 
 In contrast, the City of London has the highest potentially affected share (@fig-q3-affected-map), but only 443 potentially affected listings, placing it outside the top ten boroughs by absolute count. This contrast highlights that boroughs with the highest relative exposure are not necessarily those with the largest number of potentially affected listings.
 
