@@ -48,7 +48,7 @@ jupyter:
       extension: .qmd
       format_name: quarto
       format_version: '1.0'
-      jupytext_version: 1.19.8
+      jupytext_version: 1.19.7
   kernelspec:
     display_name: Python 3 (ipykernel)
     language: python
@@ -2728,9 +2728,9 @@ Supervision must achieve a balance between residential housing protection and th
 
 ### 5. From Professional Landlord Regulation to Wider Housing Opportunities
 
-The controversy surrounding the Mayor's adviser not only concerns the appropriate use of public housing but also raises a broader question: how can we strike a balance between the commercial use of housing and its residential function?
+The controversy surrounding the Mayor’s adviser raises a broader question: how can we balance the commercial and residential uses of housing?
 
-We believe that evidence-based regulation may help address this issue. Building on the regulatory proposal for professional landlords discussed in Section 4, this section explores the potential for existing short-term rental properties to return to the long-term rental market and create more housing opportunities, thereby providing further justification for such regulation.
+We believe that evidence-based regulation may help address this issue. Building on the regulatory proposal in Section 4, this section explores whether short-term rentals managed by professional landlords could return to the long-term rental market and create wider housing opportunities.
 
 ```{python}
 #| label: q5-reuse-previous-results
@@ -2797,7 +2797,7 @@ print(f"Professional listing share: {pro_share:.2f}%")
 
 #### Potential Housing Opportunities
 
-As mentioned in Q3, potential professional hosts manage 32,180 entire-home listings. A study from Berlin shows that each additional commercial Airbnb listing corresponds to a decrease of about 0.23–0.37 long-term rental housing [@duso2024]. This study takes this relationship as an external reference to explore the housing opportunities that may arise from the housing resources managed by professional operators under different hypothetical reduction ratios.
+As mentioned in Q3, potential professional hosts manage 32,180 entire-home listings. A study from Berlin shows that each additional commercial Airbnb listing corresponds to a decrease of 0.23–0.37 long-term rental housing [@duso2024]. We use this relationship as an external reference to explore potential housing gains under different reduction scenarios.
 
 The potential increase in long-term rental housing supply is 
 estimated using the following formula:
@@ -2808,10 +2808,10 @@ $$
 
 Where:
 
-- $N_{\mathrm{pro}}$: Number of entire-home listings managed by potential professional landlords, identified in Q2 and Q3.
-- $p$: Assumed proportion of these listings withdrawn from the short-term rental market.
-- $k$: Estimated long-term rental supply effect per commercial Airbnb listing (0.23–0.37), based on @duso2024.
-- $H$: Potential increase in long-term rental housing supply under each scenario.
+- $N_{\mathrm{pro}}$: Entire-home listings managed by potential professional landlords (Q2–Q3).
+- $p$: Assumed proportion of listings withdrawn from the short-term rental market.
+- $k$: Estimated long-term rental supply effect per commercial listing (0.23–0.37), based on @duso2024
+- $H$: Potential increase in long-term rental housing supply.
 
 ```{python}
 #| include: false
@@ -3080,7 +3080,7 @@ plt.show()
 plt.close(fig)
 ```
 
-As shown in @fig-q5-sensitivity, when hypothesising that the housing resources managed by professional operators are reduced by 10%, it may correspond to about 740–1,191 additional long-term rental listings. Although this is only a small part of London's existing housing stock, it illustrates the potential to improve the supply of residential housing by changing the way existing housing resources are used.
+Sensitivity analysis (@fig-q5-sensitivity) suggests that this increase could range from 740 to 1,191 units under the 10% reduction scenario. Although small relative to London’s housing stock, it illustrates the potential benefits of returning commercial short-term rentals to residential use.
 
 However, these estimates assume that the relationship found in the Berlin can be reversed and transferred to London. Therefore, it should be understood as an exploratory scenario, rather than a prediction of the actual policy effect.
 
@@ -3088,7 +3088,7 @@ However, these estimates assume that the relationship found in the Berlin can be
 
 The broader social benefits of professional landlord regulation are not only reflected in the increase in housing supply, but also in the affordability and accessibility of housing. We believe that this measure will improve residents' access to stable housing, while potentially reducing the barriers they face in accessing education, employment and wider social opportunities[@smc2021].
 
-In addition, ensuring that public housing serves its original social purpose and encouraging commercial short-term rental listings to return to residential use can contribute to the fair use of existing housing resources. Strengthening the supervision of professional landlords and non-compliant rental activities may help to release a large number of properties in London controlled by a small number of individuals, so that more ordinary residents have access to housing opportunities. However, these benefits depend on how landlords responds to the policy and which households can eventually get the houses.
+Protecting public housing and returning commercial short-term rentals to residential use can promote the fair use of existing housing resources. Targeted regulation may release properties controlled by a small number of operators, creating wider housing opportunities. However, these benefits depend on landlords’ responses and which households ultimately access these properties.
 
 ### Conclusion
 
@@ -3104,3 +3104,4 @@ Finally, we recommend that the Mayor prioritise professional operators managing 
 
 ::: {#refs}
 :::
+
