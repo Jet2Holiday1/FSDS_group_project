@@ -234,7 +234,7 @@ for input_path, digest in inputs.items():
 
 We pledge our honour that the work presented in this assessment is our own. Where information has been derived from other sources, we confirm that this has been indicated in the work. Where a Large Language Model such as ChatGPT has been used we confirm that we have made its contribution to the final submission clear.
 
-We, [jet2holiday], used ChatGPT in an assistive role under Category 2 of the course AI policy. We used it to help us understand an error in a geopandas spatial join, to explain the Gini coefficient and Lorenz curve, to suggest changes to the legend and colours of our maps, to suggest keywords for our literature search, and to check the grammar of some English paragraphs we had written. We made all code changes ourselves, read and checked every source we cite, and did not change our arguments or structure based on the grammar feedback. Our methods, definitions, scenario assumptions, policy recommendations and conclusions are our own work.
+We, jet2holiday, used ChatGPT in an assistive role under Category 2 of the course AI policy. We used it to help us understand an error in a geopandas spatial join, to explain the Gini coefficient and Lorenz curve, to suggest changes to the legend and colours of our maps, to suggest keywords for our literature search, and to check the grammar of some English paragraphs we had written. We made all code changes ourselves, read and checked every source we cite, and did not change our arguments or structure based on the grammar feedback. Our methods, definitions, scenario assumptions, policy recommendations and conclusions are our own work.
 
 Date: 15 December 2026
 
@@ -1746,8 +1746,6 @@ fig.savefig(
 plt.close(fig)
 ```
 
-![Potential regulatory risk of Airbnb in London by borough.](figures/Fig04_regulatory_risk_Choropleth+Proportional.png){#fig-regulatory-risk width=100%}
-
 ::: {.callout-important}
 ### Limitation
 
@@ -1757,6 +1755,7 @@ Exceeding 90 nights should not be directly equated with a violation of the regul
 
 :::
 
+![Potential regulatory risk of Airbnb in London by borough.](figures/Fig04_regulatory_risk_Choropleth+Proportional.png){#fig-regulatory-risk width=100% fig-pos="H"}
 
 ### 2. Professional Landlords and Market Concentration
 
@@ -2321,7 +2320,6 @@ q3_listings.to_csv(
 \setlength{\abovecaptionskip}{3pt}
 \setlength{\belowcaptionskip}{0pt}
 \setlength{\parskip}{3pt}
-\fontsize{10pt}{11.8pt}\selectfont
 ```
 
 ### 3. Estimating the Number of Properties Potentially Affected by the Opposition's Proposal
@@ -3174,9 +3172,9 @@ London's Airbnb market is commercialised, but the evidence doesn't show that it 
 
 We recommend that the Mayor introduce compulsory registration and revise the opposition's tax proposal to cover both Council Tax and Business Rates. Regulation should reflect portfolio size, rental intensity and local housing pressure. In our scenario analysis, a 10% reduction in professional operators' entire-home listings would add 740–1,191 long-term rental homes. The gain is small relative to housing stock, but it comes from regulating only a minority of host accounts and supports social mobility.
 
-Because host accounts may not match property owners, we compared three definitions of professional operators; policy coverage ranges from 37.83% to 56.41% of entire-home listings, so thresholds affect scope and fairness and should be justified. Because the housing supply scenario applies the relationship @duso2024 identified in Berlin to London in reverse, we present the gain as a range. Because borough-level analysis may mask neighbourhood differences, enforcement should target a finer spatial scale.
+Because host accounts may not match property owners, we compared three definitions of professional operators; policy coverage ranges from 37.83% to 56.41% of entire-home listings, so thresholds affect scope and fairness and should be justified. The housing supply scenario applies the relationship @duso2024 identified in Berlin to London in reverse, so we present the gain as a range. Because borough-level analysis may mask neighbourhood differences, enforcement should target a finer spatial scale.
 
-Finally, we recommend that the Mayor prioritise professional operators managing large portfolios, and use compulsory registration to collect property ownership information and actual booking records. These data would help refine classification criteria and evaluate policy effects on housing supply, rents and housing opportunities across social groups.
+Finally, we recommend that the Mayor prioritise professional operators managing large portfolios, using compulsory registration to collect ownership and booking data. This would let us test the classification criteria and track how policy affects housing supply and rents.
 
 ## References
 
