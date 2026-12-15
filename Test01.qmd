@@ -2641,9 +2641,6 @@ In contrast, the City of London has the highest potentially affected share (@fig
 
 The estimated coverage indicates the potential scale of the proposal among Airbnb listings managed by professional hosts. However, the actual number of properties subject to the proposed tax changes may differ, as the dataset does not identify whether individual properties fall under Council Tax or Business Rates.
 
-This contrast suggests that the proposed policy would have an uneven spatial impact: a high proportion of affected listings does not necessarily correspond to a large number of affected listings. Therefore, both absolute numbers and local proportions are important when assessing the geographical reach of the proposal.
-
-
 
 ### 4. Policy Evaluation and Trade-offs 
 
