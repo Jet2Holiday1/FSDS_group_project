@@ -2,7 +2,7 @@
 date: last-modified
 bibliography: bio.bib
 csl: harvard-cite-them-right.csl
-title: jet2holiday Group Project
+title: "London's Airbnb Market: Regulatory Challenges and Policy Options"
 fig-cap-location: bottom
 fig-align: center
 execute:
@@ -1958,8 +1958,6 @@ print(f'Entire homes: {top_n_entire:,} hosts manage {top_listings_entire:,} list
 
 It is estimated that about 5161 Airbnb landlord accounts in London can be classified as potential professional operators. These accounts represent only 10.05% of all landlord accounts, but they manage 52.69% of the entire home. This indicates that targeted regulation can cover a considerable part of London's short-term rental market without requiring all landlords to meet the same requirements.
 
-The distribution of listings also supports this targeted method. As shown in @fig-lorenz, according to the individual ranking, the largest 10% accounts manage 44.04% of all listings and 52.61% of the entire home listings. The Gini coefficients of 0.408 and 0.615 respectively further imply this concentration phenomenon. These findings mean that special attention should be paid to multi-listing operators when formulating regulatory policies for the commercial use of housing.
-
 ```{python}
 #| include: false
 
@@ -2072,7 +2070,9 @@ fig.savefig('figures/Fig05.png',
 plt.close(fig)
 ```
 
-![Concentration of Airbnb listings among host accounts in London.](figures/Fig05.png){#fig-lorenz width=81%}
+![Concentration of Airbnb listings among host accounts in London.](figures/Fig05.png){#fig-lorenz width=81% fig-pos="H"}
+
+The distribution of listings also supports this targeted method. As shown in @fig-lorenz, according to the individual ranking, the largest 10% accounts manage 44.04% of all listings and 52.61% of the entire home listings. The Gini coefficients of 0.408 and 0.615 respectively further imply this concentration phenomenon. These findings mean that special attention should be paid to multi-listing operators when formulating regulatory policies for the commercial use of housing.
 
 ```{python}
 #| label: q2-professional-hosts
@@ -3071,9 +3071,9 @@ fig.savefig(
 plt.close(fig)
 ```
 
-![Housing resources and potential housing opportunities associated with professional operators.](figures/Fig10.png){#fig-q5-kpi width=100%}
-
 As shown in @fig-q5-kpi, professional landlords manage 32,180 entire-home short-term rental listings in London, accounting for 52.69% of all Airbnb listings. If these housing resources are only reduced by 10%, the long-term rental market may increase about 965 housing units. This proves that the supervision of professional landlords can create housing opportunities for more residents.
+
+![Housing resources and potential housing opportunities associated with professional operators.](figures/Fig10.png){#fig-q5-kpi width=93% fig-pos="H"}
 
 ```{python}
 #| include: false
@@ -3183,7 +3183,7 @@ fig.savefig(
 plt.close(fig)
 ```
 
-![Potential gains in long-term housing supply under different scenarios.](figures/Fig11.png){#fig-q5-sensitivity width=100%}
+![Potential gains in long-term housing supply under different scenarios.](figures/Fig11.png){#fig-q5-sensitivity width=93% fig-pos="H"}
 
 Sensitivity analysis (@fig-q5-sensitivity) suggests that this increase could range from 740 to 1,191 units under the 10% reduction scenario. Although small relative to London’s housing stock, it illustrates the potential benefits of returning commercial short-term rentals to residential use.
 
